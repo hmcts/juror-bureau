@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { dateFilter } = require('../../../components/filters');
+  const { toSentenceCase } = require('../../../components/filters');
   const { localAuthorityEmailsDAO, erLocalAuthorityStatusDAO } = require('../../../objects/electoral-register');
 
   module.exports.getDownloadLaEmails = (app) => async (req, res) => {
@@ -27,17 +27,15 @@
         const filename = 'local-authority-contact-details.csv';
 
 
-        csvResult.push(['Local authority', 'LA active?', 'Email address', 'Upload status', 'Last upload date', 'Initial email status']);
+        csvResult.push(['Local authority', 'LA active?', 'Email address', 'Upload status']);
         laEmailData.forEach(la => {
           la.emailAddresses.forEach(email => {
             const laStatus = localAuthorityStatus.localAuthorityStatuses.find(laStatus => laStatus.localAuthorityCode === la.laCode) || {};
             csvResult.push([
               `"${la.laName}"`,
-              `"${la.isActive}"`,
+              `"${la.isActive ? 'Yes' : 'No'}"`,
               `"${email.username}"`,
-              `"${laStatus.uploadStatus || '-'}"`,
-              `"${laStatus.lastUploadDate || '-'}"`,
-              `"${laStatus.initialEmailStatus || '-'}"`
+              `"${toSentenceCase(laStatus.uploadStatus) || '-'}"`
             ]);
           });
         });
