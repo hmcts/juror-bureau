@@ -586,12 +586,11 @@ dt.govuk-summary-list-mod {
 .jury-summoning-monitor-sub-table {
   display: grid;
   grid-template-columns: calc(50% - 0.5rem) 1fr;
-  background-color: $colour-light-grey;
-  border-bottom: 1px solid $colour-mid-grey;
 
   .table-item {
     display: grid;
     grid-template-columns: 50% 50%;
+    background-color: $colour-light-grey;
     padding: 10px 0 10px 10px;
     border-top: 1px solid $colour-mid-grey;
 
@@ -609,6 +608,14 @@ dt.govuk-summary-list-mod {
 
     &:nth-child(2) {
       border-top: 1px solid $colour-mid-grey;
+    }
+
+    &:nth-last-child(-n + 2) {
+      border-bottom: 1px solid $colour-mid-grey;
+    }
+
+    &:last-child:nth-child(odd) {
+      border-right: 1px solid $colour-mid-grey;
     }
 
     .title {

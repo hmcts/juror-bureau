@@ -117,6 +117,7 @@ module.exports.getJurySummoningMonitorReport = (app, isPrint = false) => async (
 
   try {
     response = await jurySummoningMonitorDAO.post(req, body);
+    console.log(`\nresponse: ${JSON.stringify(response, 0, 2)}\n  `)
   } catch (err) {
 
     app.logger.crit('Failed to fetch and load the jury summoning monitor report', {
