@@ -107,7 +107,16 @@
         return res.redirect(app.namedRoutes.build('trial-management.trials.get') + `?isActive=${activeValue}`);
       }
 
-      return res.redirect(app.namedRoutes.build('trial-management.trials.get') + `?isActive=${activeValue}&trialNumber=${encodeURIComponent(req.body.searchTrialNumber)}`);
+      let trialNumberValue;
+
+      if (req.body.searchTrialNumber) {
+        trialNumberValue = modUtils.validateQueryParam(req, res, `?trialNumber=${req.body.searchTrialNumber}`);
+        if (!trialNumberValue) {
+          return;
+        }
+      }
+
+      return res.redirect(app.namedRoutes.build('trial-management.trials.get') + `?isActive=${activeValue}&trialNumber=${trialNumberValue}`);
     };
   };
 
