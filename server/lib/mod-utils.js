@@ -1624,6 +1624,7 @@
         break;
       case 'deferralreason':
         isParamValid = validateDeferralReason(paramValue);
+        break;
       case 'courtsearch':
         isParamValid = /^[a-z0-9]+$/i.test(paramValue);
         break;
