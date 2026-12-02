@@ -30,7 +30,7 @@
     "@launchdarkly/node-server-sdk": "8.2.6",
     "@ministryofjustice/frontend": "^9.0.0",
     "accessible-autocomplete": "^3.0.2",
-    "applicationinsights": "^2.9.8",
+    "applicationinsights": "^3.16.0",
     "axios": "^1.21.0",
     "basic-auth": "^2.0.1",
     "body-parser": "^2.4.0",
@@ -83,6 +83,7 @@
     "webpack-node-externals": "^3.0.0"
   },
   "resolutions": {
+    "@opentelemetry/instrumentation-http": "0.222.0",
     "csurf/cookie": "^0.7.0"
   },
   "packageManager": "yarn@4.14.1"
