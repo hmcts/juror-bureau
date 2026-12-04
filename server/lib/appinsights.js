@@ -1,30 +1,29 @@
+// OpenTelemetry maps service.name to the Application Insights cloud role.
+process.env.OTEL_SERVICE_NAME = 'juror-bureau';
+
 const appInsights = require('applicationinsights');
 const secretsConfig = require('config');
 
 module.exports.AppInsights = class AppInsights {
-  static defaultCLient;
+  static defaultClient;
 
-  constructor() {
+  constructor () {
     const appInsightsString = secretsConfig.get('secrets.juror.app-insights-connection-string');
-
-    // Prevent duplicate logging in app insights
-    process.env['APPLICATION_INSIGHTS_NO_DIAGNOSTIC_CHANNEL'] = true;
 
     if (appInsightsString) {
       console.log('Starting Appinsights');
 
       appInsights.setup(appInsightsString)
         .setAutoCollectConsole(true, true)
-        .setSendLiveMetrics(true)
-        .start();
+        .setSendLiveMetrics(true);
 
-      appInsights.defaultClient.context.tags[appInsights.defaultClient.context.keys.cloudRole] = 'juror-bureau';
-      AppInsights.defaultCLient = appInsights.defaultClient;
+      AppInsights.defaultClient = appInsights.defaultClient;
+      appInsights.start();
     }
   }
-  
-  static client() {
-    return this.defaultCLient;
+
+  static client () {
+    return this.defaultClient;
   }
 
 };
