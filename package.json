@@ -59,7 +59,7 @@
     "referrer-policy": "^1.2.0",
     "url-join": "4.0.1",
     "validate.js": "^0.13.1",
-    "winston": "^2.4.7"
+    "winston": "^3.19.0"
   },
   "devDependencies": {
     "@scottish-government/pattern-library": "0.0.381",

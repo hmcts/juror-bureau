@@ -1,6 +1,6 @@
 /// Based on this gist: https://gist.github.com/rtgibbons/7354879
 
-;(function(){
+;(function () {
   'use strict';
 
   const winston = require('winston');
@@ -23,8 +23,10 @@
   };
   const { applyRedaction } = require('./pii-redactor');
 
+  winston.addColors(customColors);
+
   module.exports.Logger = class Logger {
-    constructor(config) {
+    constructor (config) {
       this.config = config;
 
       this.transports = [];
@@ -32,22 +34,23 @@
       this.args = null;
     }
 
-    initLogger(app) {
+    initLogger (app) {
       if (this.config.logConsole) {
-        this.transports.push(new(winston.transports.Console)({
+        this.transports.push(new winston.transports.Console({
           level: this.config.logConsole,
-          colorize: true,
-          timestamp: true,
+          format: winston.format.combine(
+            winston.format.timestamp(),
+            winston.format.colorize(),
+            winston.format.simple(),
+          ),
         }));
       }
       // Setup the actual logger
-      Logger.instance = new(winston.Logger)({
-        colors: customColors,
+      Logger.instance = winston.createLogger({
+        level: this.config.logConsole || 'trace',
         levels: levels,
         transports: this.transports,
       });
-
-      winston.addColors(customColors);
 
       // Ensure log directory exists
       checkDirectoryCreate(this.config.logPath);
