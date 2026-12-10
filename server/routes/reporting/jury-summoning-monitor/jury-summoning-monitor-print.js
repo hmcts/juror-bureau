@@ -230,24 +230,29 @@ const buildUnavailableColumns = (data) => {
           [
             grayColumn('Forces', data.forces, { ...stylings.borderLeft }),
             emptyColumn(),
-            grayColumn('Student', data.student, { ...stylings.borderRight }),
+            grayColumn('Social engagement', data.socialEngagement, { ...stylings.borderRight }),
           ],
           [
-            grayColumn('Holiday', data.holiday, { ...stylings.borderLeft }),
+            grayColumn('Student', data.student, { ...stylings.borderLeft }),
             emptyColumn(),
-            grayColumn('Travelling difficulties', data.travellingDifficulties, { ...stylings.borderRight }),
+            grayColumn('Holiday', data.holiday, { ...stylings.borderRight }),
           ],
           [
-            grayColumn('Ill', data.ill, {
-              border: [true, false, false, true],
+            grayColumn('Travelling difficulties', data.travellingDifficulties, { ...stylings.borderLeft }),
+            emptyColumn(),
+            grayColumn('Ill', data.ill, { ...stylings.borderRight }),
+          ],
+          [
+            grayColumn('Work-related', data.workRelated, {
+              border: [true, false, true, true],
               borderColor,
             }),
             emptyColumn({
-              border: [false, false, false, true],
+              border: [false, true, false, false],
               borderColor,
             }),
-            grayColumn('Work-related', data.workRelated, {
-              border: [false, false, true, true],
+            emptyColumn({
+              border: [false, true, false, false],
               borderColor,
             }),
           ],
