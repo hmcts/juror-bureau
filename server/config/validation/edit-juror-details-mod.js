@@ -142,6 +142,14 @@
         },
       },
       emailAddress: {
+        presenceIf: {
+          field: 'dbdPreference',
+          value: 'Digital',
+          message: {
+            summary: 'Communication preference can’t be digital without the jurors email address',
+            details: 'Communication preference can’t be digital without the jurors email address',
+          },
+        },
         commonEmailAddress: {
           required: false,
           messageMap: messageMap,
