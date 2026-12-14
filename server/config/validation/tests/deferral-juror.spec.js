@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const validator = require('./deferral-juror');
+  const validator = require('../deferral-juror');
 
   describe('Deferral juror validators:', function() {
     it('accepts a deferral reason and option', function() {

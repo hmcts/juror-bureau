@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const validator = require('./pool-reassign');
+  const validator = require('../pool-reassign');
 
   describe('Pool reassign validators:', function() {
     it('accepts one selected juror', function() {

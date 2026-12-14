@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const validator = require('./reassign-before-process');
+  const validator = require('../reassign-before-process');
 
   describe('Reassign before process validators:', function() {
     it('accepts a selected court', function() {

@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const validator = require('./dashboard-deferral-excusal');
+  const validator = require('../dashboard-deferral-excusal');
 
   const validateRequest = (body) => validate(body, validator({ body }));
 

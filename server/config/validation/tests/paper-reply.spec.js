@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const validator = require('./paper-reply');
+  const validator = require('../paper-reply');
 
   const expectError = function(result, field, message) {
     expect(result).to.have.property(field);

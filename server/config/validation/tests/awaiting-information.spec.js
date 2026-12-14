@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const awaitingInformationValidator = require('./awaiting-information');
+  const awaitingInformationValidator = require('../awaiting-information');
 
   describe('Awaiting information validators:', function() {
     it('accepts a selected source', function() {

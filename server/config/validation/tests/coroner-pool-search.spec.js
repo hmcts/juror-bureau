@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const validator = require('./coroner-pool-search');
+  const validator = require('../coroner-pool-search');
 
   describe('Coroner pool search validators:', function() {
     it('accepts an empty search', function() {

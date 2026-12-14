@@ -2,7 +2,7 @@
   'use strict';
 
   var validate = require('validate.js')
-    , editPoolVal = require('./edit-pool')
+    , editPoolVal = require('../edit-pool')
     , validatorResult = null;
 
   describe('Edit pool validators:', function() {

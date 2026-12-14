@@ -3,7 +3,7 @@
     'use strict';
   
     var validate = require('validate.js')
-      , disqualifyValidator = require('./disqualify-mod')
+      , disqualifyValidator = require('../disqualify-mod')
       , validatorResult = null;
   
     describe('Disqualify form validators:', function() {

@@ -3,7 +3,7 @@
   'use strict';
 
   var validate = require('validate.js')
-    , validator = require('./pool-management').deferralMaintenance
+    , validator = require('../pool-management').deferralMaintenance
     , validatorResult = null;
 
   describe('Pool management validators:', function() {

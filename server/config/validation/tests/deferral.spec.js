@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const validator = require('./deferral');
+  const validator = require('../deferral');
 
   describe('Deferral validators:', function() {
     it('accepts a refused deferral', function() {

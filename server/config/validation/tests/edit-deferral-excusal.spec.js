@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const validator = require('./edit-deferral-excusal');
+  const validator = require('../edit-deferral-excusal');
 
   describe('Edit deferral and excusal validators:', function() {
     it('accepts a confirmed service date', function() {

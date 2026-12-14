@@ -3,7 +3,7 @@
   'use strict';
 
   var validate = require('validate.js')
-    , excusalValidator = require('./excusal-mod')
+    , excusalValidator = require('../excusal-mod')
     , validatorResult = null;
 
   describe('Excusal form validators:', function() {

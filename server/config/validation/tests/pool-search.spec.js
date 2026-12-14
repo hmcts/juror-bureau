@@ -3,7 +3,7 @@
     'use strict';
   
     var validate = require('validate.js')
-      , poolSearchValidator = require('./pool-search')
+      , poolSearchValidator = require('../pool-search')
       , validatorResult = null;
   
     describe('Pool search validators:', function() {

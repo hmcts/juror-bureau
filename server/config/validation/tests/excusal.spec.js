@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const validator = require('./excusal');
+  const validator = require('../excusal');
 
   describe('Excusal validators:', function() {
     it('accepts an excusal reason and decision', function() {

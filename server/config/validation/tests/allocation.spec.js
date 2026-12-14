@@ -3,7 +3,7 @@
     'use strict';
   
     var validate = require('validate.js')
-      , allocationValidator = require('./allocation')
+      , allocationValidator = require('../allocation')
       , validatorResult = null;
   
     describe('Assign replies validators:', function() {

@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const respondedValidator = require('./responded');
+  const respondedValidator = require('../responded');
 
   describe('Responded validators:', function() {
     it('accepts confirmation that the reply can be marked as responded', function() {

@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const validator = require('./pool-create-select');
+  const validator = require('../pool-create-select');
 
   describe('Pool create selection validators:', function() {
     it('accepts a selected pool type', function() {

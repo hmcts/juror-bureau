@@ -3,7 +3,7 @@
     'use strict';
   
     var validate = require('validate.js')
-      , postponeValidator = require('./postpone')
+      , postponeValidator = require('../postpone')
       , validatorResult = null
       , moment = require('moment');
   

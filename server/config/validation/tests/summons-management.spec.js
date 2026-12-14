@@ -2,7 +2,7 @@
   'use strict';
 
   var validate = require('validate.js')
-    , validator = require('./summons-management')
+    , validator = require('../summons-management')
     , validatorResult = null;
 
   describe('Summons management validators:', function() {

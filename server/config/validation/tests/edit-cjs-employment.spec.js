@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const editCjsEmploymentValidator = require('./edit-cjs-employment');
+  const editCjsEmploymentValidator = require('../edit-cjs-employment');
 
   const validateRequest = (body) => validate(body, editCjsEmploymentValidator());
 

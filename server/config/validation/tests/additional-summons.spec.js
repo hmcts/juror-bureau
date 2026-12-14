@@ -3,7 +3,7 @@
   'use strict';
 
   var validate = require('validate.js')
-    , additionalSummonsVal = require('./additional-summons')
+    , additionalSummonsVal = require('../additional-summons')
     , validatorResult = null;
 
   describe('Additional summons validators:', function() {

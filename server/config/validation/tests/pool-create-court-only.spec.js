@@ -3,8 +3,8 @@
   'use strict';
 
   const validate = require('validate.js');
-  const validator = require('./pool-create-court-only');
-  const { dateFilter } = require('../../components/filters');
+  const validator = require('../pool-create-court-only');
+  const { dateFilter } = require('../../../components/filters');
   let validatorResult = null;
 
 

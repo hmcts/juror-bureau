@@ -4,9 +4,9 @@
 
   const validate = require('validate.js');
   const moment = require('moment');
-  const allocationValidator = require('./deferral-mod').deferralReasonAndDecision;
-  const deferralDateAndReason = require('./deferral-mod').deferralDateAndReason;
-  const deferralDateAndPool = require('./deferral-mod').deferralDateAndPool;
+  const allocationValidator = require('../deferral-mod').deferralReasonAndDecision;
+  const deferralDateAndReason = require('../deferral-mod').deferralDateAndReason;
+  const deferralDateAndPool = require('../deferral-mod').deferralDateAndPool;
 
   describe('Deferral reason and decision validator:', function() {
 

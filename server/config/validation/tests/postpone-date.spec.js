@@ -3,7 +3,7 @@
   'use strict';
 
   const validate = require('validate.js');
-  const validator = require('./postpone-date');
+  const validator = require('../postpone-date');
 
   describe('Postpone date selection validators:', function() {
     it('accepts a new service start date', function() {
