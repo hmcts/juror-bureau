@@ -2,8 +2,7 @@
 (function() {
     'use strict';
   
-    var validate = require('validate.js')
-      , poolSearchValidator = require('../pool-search')
+    var poolSearchValidator = require('../pool-search')
       , validatorResult = null;
   
     describe('Pool search validators:', function() {
@@ -18,7 +17,7 @@
             poolNumber: '123456789',
         };
   
-        validatorResult = validate(mockRequest, poolSearchValidator());
+        validatorResult = poolSearchValidator(mockRequest);
 
         expect(validatorResult).to.be.undefined;
       });
@@ -29,7 +28,7 @@
           poolNumber: '',
         };
 
-        validatorResult = validate(mockRequest, poolSearchValidator());
+        validatorResult = poolSearchValidator(mockRequest);
 
         expect(validatorResult).to.be.undefined;
       });
@@ -40,7 +39,7 @@
           serviceStartDate: '10/13/2023',
         };
 
-        validatorResult = validate(mockRequest, poolSearchValidator());
+        validatorResult = poolSearchValidator(mockRequest);
   
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('summary');
@@ -53,7 +52,7 @@
           serviceStartDate: '10/ab/2023',
         };
 
-        validatorResult = validate(mockRequest, poolSearchValidator());
+        validatorResult = poolSearchValidator(mockRequest);
   
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('summary');
@@ -66,7 +65,7 @@
           serviceStartDate: '10/12',
         };
 
-        validatorResult = validate(mockRequest, poolSearchValidator());
+        validatorResult = poolSearchValidator(mockRequest);
   
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('summary');
@@ -79,7 +78,7 @@
           serviceStartDate: '10/12/2023',
         };
 
-        validatorResult = validate(mockRequest, poolSearchValidator());
+        validatorResult = poolSearchValidator(mockRequest);
   
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.poolNumber[0]).to.have.ownPropertyDescriptor('summary');
@@ -92,7 +91,7 @@
           serviceStartDate: '10/12/2023',
         };
 
-        validatorResult = validate(mockRequest, poolSearchValidator());
+        validatorResult = poolSearchValidator(mockRequest);
   
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.poolNumber[0]).to.have.ownPropertyDescriptor('summary');
@@ -105,7 +104,7 @@
           serviceStartDate: '10/12/2023',
         };
 
-        validatorResult = validate(mockRequest, poolSearchValidator());
+        validatorResult = poolSearchValidator(mockRequest);
   
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.poolNumber[0]).to.have.ownPropertyDescriptor('summary');

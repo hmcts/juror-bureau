@@ -2,10 +2,9 @@
   'use strict';
 
   var _ = require('lodash')
-    , validate = require('validate.js')
     , modUtils = require('../../lib/mod-utils')
     , { poolRequestsDAO } = require('../../objects/pool-list')
-    , poolTypeSelectValidator = require('../../config/validation/pool-create-select')
+    , poolTypeSelectValidator = require('../../config/validation/joi-validators/pool-create-select')
     , { fetchCourtsDAO } = require('../../objects/index')
     , { isCourtUser } = require('../../components/auth/user-type');
 
@@ -170,7 +169,7 @@
         coroner: 'coroner-pool.select-court.get',
         court: 'court-only-pool.get',
       };
-      const validatorResult = validate(req.body, poolTypeSelectValidator());
+      const validatorResult = poolTypeSelectValidator(req.body);
 
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;

@@ -18,7 +18,7 @@
   const { reassignBeforeProcess } = require('../../../config/validation/joi-validators/reassign-before-process');
   const { courtLocationsFromPostcodeObj } = require('../../../objects/court-location');
   const { resolveCatchmentResponse } = require('../../summons-management/summons-management.controller');
-  const courtNameOrLocationValidator = require('../../../config/validation/request-pool').courtNameOrLocation;
+  const courtNameOrLocationValidator = require('../../../config/validation/joi-validators/request-pool').courtNameOrLocation;
   const { resolveJurorStatus, cacheJurorCommonDetails } = require('../juror-record/juror-record.controller');
   const config = require('../../../config/environment')();
   const { sendPaperSummonsPackDAO } = require('../../../objects/documents');
@@ -1211,7 +1211,7 @@
       let validatorResult = reassignBeforeProcess(req.body);
 
       if (typeof validatorResult === 'undefined' && req.body.selectCourt === 'differentCourt') {
-        validatorResult = validate(req.body, courtNameOrLocationValidator());
+        validatorResult = courtNameOrLocationValidator(req.body);
       }
 
       if (typeof validatorResult !== 'undefined') {

@@ -2,7 +2,6 @@
 (function() {
   'use strict';
 
-  const validate = require('validate.js');
   const validator = require('../coroner-pool-search');
 
   describe('Coroner pool search validators:', function() {
@@ -12,7 +11,7 @@
         dateRequested: '',
       };
 
-      expect(validate(body, validator(body))).to.be.undefined;
+      expect(validator(body)).to.be.undefined;
     });
 
     it('accepts a valid pool number and requested date', function() {
@@ -21,7 +20,7 @@
         dateRequested: '10/12/2023',
       };
 
-      expect(validate(body, validator(body))).to.be.undefined;
+      expect(validator(body)).to.be.undefined;
     });
 
     it('requires a pool number to contain only numbers', function() {
@@ -30,7 +29,7 @@
         dateRequested: '',
       };
 
-      const result = validate(body, validator(body));
+      const result = validator(body);
 
       expect(result.poolNumber[0].summary).to.equal('Pool number must only contain numbers');
     });
@@ -39,7 +38,7 @@
       it(`requires ${poolNumber} to be exactly 9 characters long`, function() {
         const body = { poolNumber, dateRequested: '' };
 
-        const result = validate(body, validator(body));
+        const result = validator(body);
 
         expect(result.poolNumber[0].summary).to.equal('Pool number must be 9 characters long');
       });
@@ -51,7 +50,7 @@
         dateRequested: '10/ab/2023',
       };
 
-      const result = validate(body, validator(body));
+      const result = validator(body);
 
       expect(result.dateRequested[0].summary).to.equal('Dates must only include numbers and forward slashes');
     });
@@ -62,7 +61,7 @@
         dateRequested: '10/12',
       };
 
-      const result = validate(body, validator(body));
+      const result = validator(body);
 
       expect(result.dateRequested[0].summary).to.equal(
         'Enter a date to defer to in the correct format, for example, 31/01/2023'
@@ -75,7 +74,7 @@
         dateRequested: '31/02/2023',
       };
 
-      const result = validate(body, validator(body));
+      const result = validator(body);
 
       expect(result.dateRequested[0].summary).to.equal(
         'Enter a date in the correct format, for example, 31/01/2023'

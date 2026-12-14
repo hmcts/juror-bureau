@@ -4,11 +4,10 @@
   var _ = require('lodash')
     , modUtils = require('../../../../lib/mod-utils')
     , additionalSummonsValidator = require('../../../../config/validation/joi-validators/additional-summons')
-    , courtNameOrLocationValidator = require('../../../../config/validation/request-pool').courtNameOrLocation
-    , deferralsValidator = require('../../../../config/validation/request-pool').numberOfDeferrals
+    , courtNameOrLocationValidator = require('../../../../config/validation/joi-validators/request-pool').courtNameOrLocation
+    , deferralsValidator = require('../../../../config/validation/joi-validators/request-pool').numberOfDeferrals
     , dateFilter = require('../../../../components/filters/').dateFilter
-    , fetchCourts = require('../../../../objects/request-pool').fetchCourts
-    , validate = require('validate.js');
+    , fetchCourts = require('../../../../objects/request-pool').fetchCourts;
 
   const { summonsFormDAO, summonCitizensDAO } = require('../../../../objects');
   const { poolSummaryObject } = require('../../../../objects/pool-summary');
@@ -268,7 +267,7 @@
         errorUrl = app.namedRoutes.build('coroner-pool.change-catchment-area.get', { poolNumber });
       }
 
-      validatorResult = validate(req.body, courtNameOrLocationValidator(req));
+      validatorResult = courtNameOrLocationValidator(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;
@@ -338,9 +337,7 @@
         renderUrl = app.namedRoutes.build('pool.additional-summons.get', { poolNumber });
       }
 
-      validatorResult = validate({
-        numberOfDeferrals: currentBureauDeferrals,
-      }, deferralsValidator(req.body));
+      validatorResult = deferralsValidator(req.body, currentBureauDeferrals);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;

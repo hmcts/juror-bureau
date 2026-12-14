@@ -1,8 +1,7 @@
 (function() {
   'use strict';
 
-  var validate = require('validate.js')
-    , editPoolVal = require('../edit-pool')
+  var editPoolVal = require('../edit-pool')
     , validatorResult = null;
 
   describe('Edit pool validators:', function() {
@@ -17,7 +16,7 @@
         reasonForChange: 'Why not'
       };
 
-      validatorResult = validate(mockRequest, editPoolVal(50, '400', 100));
+      validatorResult = editPoolVal(mockRequest, 50, '400', 100);
 
       expect(validatorResult).to.be.undefined;
     });
@@ -28,7 +27,7 @@
         reasonForChange: ''
       };
 
-      validatorResult = validate(mockRequest, editPoolVal(50, '400', 100));
+      validatorResult = editPoolVal(mockRequest, 50, '400', 100);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('reasonForChange');
@@ -46,7 +45,7 @@
         reasonForChange: 'Why not'
       };
 
-      validatorResult = validate(mockRequest, editPoolVal(50, '400', 100));
+      validatorResult = editPoolVal(mockRequest, 50, '400', 100);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('noOfJurors');
@@ -54,14 +53,8 @@
       expect(validatorResult.noOfJurors).to.be.of.length(1);
       expect(validatorResult.noOfJurors[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.noOfJurors[0].summary).to.equal('Number of jurors is missing');
-      expect(validatorResult.noOfJurors[0]).to.have.ownPropertyDescriptor('fields');
-      expect(validatorResult.noOfJurors[0].fields).to.be.instanceof(Array);
-      expect(validatorResult.noOfJurors[0].fields).to.be.of.length(1);
-      expect(validatorResult.noOfJurors[0].fields[0]).to.equal('noOfJurors');
       expect(validatorResult.noOfJurors[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.noOfJurors[0].details).to.be.instanceof(Array);
-      expect(validatorResult.noOfJurors[0].details).to.be.of.length(1);
-      expect(validatorResult.noOfJurors[0].details[0]).to.equal('Enter the number of jurors');
+      expect(validatorResult.noOfJurors[0].details).to.equal('Enter the number of jurors');
     });
 
     it('should validate the edit pool form - bureau user and number of jurors too high', function() {
@@ -70,7 +63,7 @@
         reasonForChange: 'Why not'
       };
 
-      validatorResult = validate(mockRequest, editPoolVal(50, '400', 100));
+      validatorResult = editPoolVal(mockRequest, 50, '400', 100);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('noOfJurors');
@@ -78,14 +71,8 @@
       expect(validatorResult.noOfJurors).to.be.of.length(1);
       expect(validatorResult.noOfJurors[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.noOfJurors[0].summary).to.equal('Number of jurors is too high');
-      expect(validatorResult.noOfJurors[0]).to.have.ownPropertyDescriptor('fields');
-      expect(validatorResult.noOfJurors[0].fields).to.be.instanceof(Array);
-      expect(validatorResult.noOfJurors[0].fields).to.be.of.length(1);
-      expect(validatorResult.noOfJurors[0].fields[0]).to.equal('noOfJurors');
       expect(validatorResult.noOfJurors[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.noOfJurors[0].details).to.be.instanceof(Array);
-      expect(validatorResult.noOfJurors[0].details).to.be.of.length(1);
-      expect(validatorResult.noOfJurors[0].details[0]).to.equal('Enter a number lower than or equal to 50');
+      expect(validatorResult.noOfJurors[0].details).to.equal('Enter a number lower than or equal to 50');
     });
 
     it('should validate the edit pool form - court user and number of jurors too low', function() {
@@ -94,7 +81,7 @@
         reasonForChange: 'Why not'
       };
 
-      validatorResult = validate(mockRequest, editPoolVal(50, '401', 100));
+      validatorResult = editPoolVal(mockRequest, 50, '401', 100);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('noOfJurors');
@@ -102,14 +89,8 @@
       expect(validatorResult.noOfJurors).to.be.of.length(1);
       expect(validatorResult.noOfJurors[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.noOfJurors[0].summary).to.equal('Number of jurors is too low');
-      expect(validatorResult.noOfJurors[0]).to.have.ownPropertyDescriptor('fields');
-      expect(validatorResult.noOfJurors[0].fields).to.be.instanceof(Array);
-      expect(validatorResult.noOfJurors[0].fields).to.be.of.length(1);
-      expect(validatorResult.noOfJurors[0].fields[0]).to.equal('noOfJurors');
       expect(validatorResult.noOfJurors[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.noOfJurors[0].details).to.be.instanceof(Array);
-      expect(validatorResult.noOfJurors[0].details).to.be.of.length(1);
-      expect(validatorResult.noOfJurors[0].details[0]).to.equal('Enter a number higher than or equal to 100');
+      expect(validatorResult.noOfJurors[0].details).to.equal('Enter a number higher than or equal to 100');
     });
 
     it('should validate the edit pool form - invalid number of jurors', function() {
@@ -118,7 +99,7 @@
         reasonForChange: 'Why not'
       };
 
-      validatorResult = validate(mockRequest, editPoolVal(50, '401', 100));
+      validatorResult = editPoolVal(mockRequest, 50, '401', 100);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('noOfJurors');
@@ -126,14 +107,8 @@
       expect(validatorResult.noOfJurors).to.be.of.length(1);
       expect(validatorResult.noOfJurors[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.noOfJurors[0].summary).to.equal('Number of jurors is wrong');
-      expect(validatorResult.noOfJurors[0]).to.have.ownPropertyDescriptor('fields');
-      expect(validatorResult.noOfJurors[0].fields).to.be.instanceof(Array);
-      expect(validatorResult.noOfJurors[0].fields).to.be.of.length(1);
-      expect(validatorResult.noOfJurors[0].fields[0]).to.equal('noOfJurors');
       expect(validatorResult.noOfJurors[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.noOfJurors[0].details).to.be.instanceof(Array);
-      expect(validatorResult.noOfJurors[0].details).to.be.of.length(1);
-      expect(validatorResult.noOfJurors[0].details[0]).to.equal('Number of jurors is wrong');
+      expect(validatorResult.noOfJurors[0].details).to.equal('Number of jurors is wrong');
     });
 
     it('should validate the edit pool form - negative number of jurors', function() {
@@ -142,10 +117,10 @@
         reasonForChange: 'Why not'
       };
 
-      validatorResult = validate(mockRequest, editPoolVal(50, '400', 100));
+      validatorResult = editPoolVal(mockRequest, 50, '400', 100);
 
       expect(validatorResult.noOfJurors[0].summary).to.equal('Number of jurors is wrong');
-      expect(validatorResult.noOfJurors[0].details[0]).to.equal('Number of jurors is wrong');
+      expect(validatorResult.noOfJurors[0].details).to.equal('Number of jurors is wrong');
     });
 
   });

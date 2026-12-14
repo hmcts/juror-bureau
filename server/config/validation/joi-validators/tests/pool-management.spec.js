@@ -2,8 +2,7 @@
 (function() {
   'use strict';
 
-  var validate = require('validate.js')
-    , validator = require('../pool-management').deferralMaintenance
+  var validator = require('../pool-management').deferralMaintenance
     , validatorResult = null;
 
   describe('Pool management validators:', function() {
@@ -17,10 +16,10 @@
         courtNameOrLocationCode: 'Court Name (123)',
       };
 
-      validatorResult = validate(mockRequest, validator.courtNameOrLocation());
+      validatorResult = validator.courtNameOrLocation(mockRequest);
       expect(validatorResult).to.be.undefined;
 
-      validatorResult = validate({}, validator.courtNameOrLocation());
+      validatorResult = validator.courtNameOrLocation({});
       expect(validatorResult).to.be.an('object');
       expect(validatorResult.courtNameOrLocationCode[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.courtNameOrLocationCode[0].summary).to.equal('Enter a court name or location code');
@@ -33,10 +32,10 @@
         poolNumber: '123456789',
       };
 
-      validatorResult = validate(mockRequest, validator.selectedActivePool());
+      validatorResult = validator.selectedActivePool(mockRequest);
       expect(validatorResult).to.be.undefined;
 
-      validatorResult = validate({}, validator.selectedActivePool());
+      validatorResult = validator.selectedActivePool({});
       expect(validatorResult).to.be.an('object');
       expect(validatorResult.poolNumber[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.poolNumber[0].summary).to.equal('Choose an active pool to add selected jurors to');

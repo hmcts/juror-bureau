@@ -2,9 +2,8 @@
 (function() {
   'use strict';
 
-  const validate = require('validate.js');
   const validator = require('../pool-create-court-only');
-  const { dateFilter } = require('../../../components/filters');
+  const { dateFilter } = require('../../../../components/filters');
   let validatorResult = null;
 
 
@@ -20,7 +19,7 @@
         poolType: 'CRO'
       };
 
-      validatorResult = validate(mockRequest, validator());
+      validatorResult = validator(mockRequest);
       expect(validatorResult).to.be.undefined;
     });
 
@@ -30,7 +29,7 @@
         poolType: ''
       };
 
-      validatorResult = validate(mockRequest, validator());
+      validatorResult = validator(mockRequest);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('poolType');
@@ -46,14 +45,14 @@
         poolType: 'CRO'
       };
 
-      validatorResult = validate(mockRequest, validator());
+      validatorResult = validator(mockRequest);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('serviceStartDate');
       expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.serviceStartDate[0].summary).to.equal('Enter a service start date');
       expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.serviceStartDate[0].details[0]).to.equal('Enter a service start date');
+      expect(validatorResult.serviceStartDate[0].details).to.equal('Enter a service start date');
     });
 
 
@@ -63,14 +62,14 @@
         poolType: 'CRO'
       };
 
-      validatorResult = validate(mockRequest, validator());
+      validatorResult = validator(mockRequest);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('serviceStartDate');
       expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.serviceStartDate[0].summary).to.equal('Service start date must only include numbers and forward slashes');
       expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.serviceStartDate[0].details[0]).to.equal('Service start date must only include numbers and forward slashes');
+      expect(validatorResult.serviceStartDate[0].details).to.equal('Service start date must only include numbers and forward slashes');
     });
 
     it('should validate the court only pool details - date in wrong format', function() {
@@ -80,14 +79,14 @@
         poolType: 'CRO'
       };
 
-      validatorResult = validate(mockRequest, validator());
+      validatorResult = validator(mockRequest);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('serviceStartDate');
       expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.serviceStartDate[0].summary).to.equal('Enter a real date in the correct format, for example, 31/01/2023');
       expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.serviceStartDate[0].details[0]).to.equal('Enter a real date in the correct format, for example, 31/01/2023');
+      expect(validatorResult.serviceStartDate[0].details).to.equal('Enter a real date in the correct format, for example, 31/01/2023');
     });
 
     it('should validate the court only pool details - date in the past', function() {
@@ -96,14 +95,14 @@
         poolType: 'CRO'
       };
 
-      validatorResult = validate(mockRequest, validator());
+      validatorResult = validator(mockRequest);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('serviceStartDate');
       expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.serviceStartDate[0].summary).to.equal('Service start date must be in the future');
       expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.serviceStartDate[0].details[0]).to.equal('Service start date must be in the future');
+      expect(validatorResult.serviceStartDate[0].details).to.equal('Service start date must be in the future');
     });
 
     it('should validate the court only pool details - both fields empty', function() {
@@ -112,14 +111,14 @@
         poolType: ''
       };
 
-      validatorResult = validate(mockRequest, validator());
+      validatorResult = validator(mockRequest);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('serviceStartDate');
       expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.serviceStartDate[0].summary).to.equal('Enter a service start date');
       expect(validatorResult.serviceStartDate[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.serviceStartDate[0].details[0]).to.equal('Enter a service start date');
+      expect(validatorResult.serviceStartDate[0].details).to.equal('Enter a service start date');
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('poolType');
