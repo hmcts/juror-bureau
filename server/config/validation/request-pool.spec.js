@@ -895,6 +895,138 @@
       expect(validatorResult.poolType[0].details).to.be.of.length(1);
       expect(validatorResult.poolType[0].details[0]).to.equal('Select a pool type');
 
-    })
+    });
+
+    it('should validate the coroner pool court and juror request', function() {
+      let mockRequest = {
+        courtNameOrLocation: 'Test location (100)',
+        jurorsRequested: 30,
+      };
+
+      validatorResult = validate(mockRequest, requestPoolVal.coronerPoolSelectCourt());
+
+      expect(validatorResult).to.be.undefined;
+    });
+
+    it('should reject an invalid coroner pool court and juror request', function() {
+      let mockRequest = {
+        courtNameOrLocation: '',
+        jurorsRequested: 29,
+      };
+
+      validatorResult = validate(mockRequest, requestPoolVal.coronerPoolSelectCourt());
+
+      expect(validatorResult.courtNameOrLocation[0].summary).to.equal(
+        'Enter the name or location code for a court'
+      );
+      expect(validatorResult.jurorsRequested[0].summary).to.equal(
+        'The number of jurors you can request must be a number between 30 and 250'
+      );
+    });
+
+    it('should accept the maximum coroner pool juror request', function() {
+      let mockRequest = {
+        courtNameOrLocation: 'Test location (100)',
+        jurorsRequested: 250,
+      };
+
+      validatorResult = validate(mockRequest, requestPoolVal.coronerPoolSelectCourt());
+
+      expect(validatorResult).to.be.undefined;
+    });
+
+    it('should reject a coroner pool juror request above the maximum', function() {
+      let mockRequest = {
+        courtNameOrLocation: 'Test location (100)',
+        jurorsRequested: 251,
+      };
+
+      validatorResult = validate(mockRequest, requestPoolVal.coronerPoolSelectCourt());
+
+      expect(validatorResult.jurorsRequested[0].details).to.equal(
+        'The number of jurors you can request must be a number between 30 and 250'
+      );
+    });
+
+    it('should validate valid coroner pool requester details', function() {
+      let mockRequest = {
+        requesterName: 'A Requester',
+        requesterEmail: 'requester@example.com',
+        requesterPhone: '+44 1234 567890',
+        requestedDate: '01/01/2999',
+      };
+
+      validatorResult = validate(mockRequest, requestPoolVal.coronerPoolDetails());
+
+      expect(validatorResult).to.be.undefined;
+    });
+
+    it('should require coroner pool requester details', function() {
+      let mockRequest = {
+        requesterName: '',
+        requesterEmail: '',
+        requesterPhone: '',
+        requestedDate: '',
+      };
+
+      validatorResult = validate(mockRequest, requestPoolVal.coronerPoolDetails());
+
+      expect(validatorResult.requesterName[0].summary).to.equal(
+        'Enter the name of the person who requested the pool'
+      );
+      expect(validatorResult.requesterEmail[0].summary).to.equal(
+        'Enter the email address for the person who requested the pool'
+      );
+      expect(validatorResult.requestedDate[0].summary).to.equal('Enter the date the pool was requested');
+    });
+
+    it('should reject invalid coroner pool requester contact details', function() {
+      let mockRequest = {
+        requesterName: 'a'.repeat(36),
+        requesterEmail: 'not-an-email',
+        requesterPhone: 'invalid',
+        requestedDate: '01/01/2999',
+      };
+
+      validatorResult = validate(mockRequest, requestPoolVal.coronerPoolDetails());
+
+      expect(validatorResult.requesterName[0].summary).to.equal(
+        'The name cannot be longer than 35 characters'
+      );
+      expect(validatorResult.requesterEmail[0].summary).to.equal(
+        'Enter a valid email address for the person who requested the pool'
+      );
+      expect(validatorResult.requesterPhone[0].summary).to.equal(
+        'Enter a valid phone number for the person who requested the pool'
+      );
+    });
+
+    it('should reject an invalid coroner pool requested date', function() {
+      let mockRequest = {
+        requesterName: 'A Requester',
+        requesterEmail: 'requester@example.com',
+        requesterPhone: '',
+        requestedDate: 'not-a-date',
+      };
+
+      validatorResult = validate(mockRequest, requestPoolVal.coronerPoolDetails());
+
+      expect(validatorResult.requestedDate[0].summary).to.equal(
+        'Enter a valid requested date for this pool - DD/MM/YYYY'
+      );
+    });
+
+    it('should reject a coroner pool requested date in the past', function() {
+      let mockRequest = {
+        requesterName: 'A Requester',
+        requesterEmail: 'requester@example.com',
+        requesterPhone: '',
+        requestedDate: '01/01/2020',
+      };
+
+      validatorResult = validate(mockRequest, requestPoolVal.coronerPoolDetails());
+
+      expect(validatorResult.requestedDate[0].summary).to.equal('Requested date must be in the future');
+    });
   });
 })();

@@ -136,6 +136,18 @@
       expect(validatorResult.noOfJurors[0].details[0]).to.equal('Number of jurors is wrong');
     });
 
+    it('should validate the edit pool form - negative number of jurors', function() {
+      var mockRequest = {
+        noOfJurors: -1,
+        reasonForChange: 'Why not'
+      };
+
+      validatorResult = validate(mockRequest, editPoolVal(50, '400', 100));
+
+      expect(validatorResult.noOfJurors[0].summary).to.equal('Number of jurors is wrong');
+      expect(validatorResult.noOfJurors[0].details[0]).to.equal('Number of jurors is wrong');
+    });
+
   });
 
 })();

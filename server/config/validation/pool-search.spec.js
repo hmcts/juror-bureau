@@ -23,6 +23,17 @@
         expect(validatorResult).to.be.undefined;
       });
 
+      it('should allow an empty optional search', function() {
+        var mockRequest = {
+          serviceStartDate: '',
+          poolNumber: '',
+        };
+
+        validatorResult = validate(mockRequest, poolSearchValidator());
+
+        expect(validatorResult).to.be.undefined;
+      });
+
       it('should try to validate an invalid date', function() {
         var mockRequest = {
           poolNumber: '123456789',
@@ -72,7 +83,7 @@
   
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.poolNumber[0]).to.have.ownPropertyDescriptor('summary');
-        expect(validatorResult.poolNumber[0].summary).to.equal('Pool number must only numbers');
+        expect(validatorResult.poolNumber[0].summary).to.equal('Pool number must only contain numbers');
       });
 
       it('should try to validate an invalid pool number - chars < 3', function() {
@@ -100,8 +111,7 @@
         expect(validatorResult.poolNumber[0]).to.have.ownPropertyDescriptor('summary');
         expect(validatorResult.poolNumber[0].summary).to.equal('Pool number must have between 3 and 9 numbers');
       });
-  
+
     });
-  
+
   })();
-  

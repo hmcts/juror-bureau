@@ -21,7 +21,7 @@
     "test:a11y": "echo TODO: a11y",
     "test:smoke": "echo TODO: smoke",
     "test:functional": "echo TODO: functional",
-    "test:validation": "mocha --require ./mocha.conf.js server/config/validation/additional-summons.spec.js server/config/validation/allocation.spec.js server/config/validation/awaiting-information.spec.js server/config/validation/disqualify-mod.spec.js server/config/validation/edit-cjs-employment.spec.js server/config/validation/paper-reply.spec.js server/config/validation/reassign-before-process.spec.js server/config/validation/responded.spec.js server/config/validation/summons-management.spec.js",
+    "test:validation": "mocha --require ./mocha.conf.js server/config/validation/additional-summons.spec.js server/config/validation/allocation.spec.js server/config/validation/awaiting-information.spec.js server/config/validation/disqualify-mod.spec.js server/config/validation/edit-cjs-employment.spec.js server/config/validation/paper-reply.spec.js server/config/validation/reassign-before-process.spec.js server/config/validation/responded.spec.js server/config/validation/summons-management.spec.js server/config/validation/coroner-pool-search.spec.js server/config/validation/edit-pool.spec.js server/config/validation/pool-create-court-only.spec.js server/config/validation/pool-create-select.spec.js server/config/validation/pool-management.spec.js server/config/validation/pool-reassign.spec.js server/config/validation/pool-search.spec.js server/config/validation/request-pool.spec.js",
     "cichecks": "echo TODO: cichecks",
     "fortifyScan": "./fortify/gradlew -p ./fortify fortifyScan"
   },
