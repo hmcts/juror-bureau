@@ -21,6 +21,7 @@
     "test:a11y": "echo TODO: a11y",
     "test:smoke": "echo TODO: smoke",
     "test:functional": "echo TODO: functional",
+    "test:validation": "mocha --require ./mocha.conf.js server/config/validation/additional-summons.spec.js server/config/validation/allocation.spec.js server/config/validation/awaiting-information.spec.js server/config/validation/disqualify-mod.spec.js server/config/validation/edit-cjs-employment.spec.js server/config/validation/paper-reply.spec.js server/config/validation/reassign-before-process.spec.js server/config/validation/responded.spec.js server/config/validation/summons-management.spec.js",
     "cichecks": "echo TODO: cichecks",
     "fortifyScan": "./fortify/gradlew -p ./fortify fortifyScan"
   },
@@ -71,6 +72,7 @@
     "eslint": "^10.13.0",
     "html-webpack-plugin": "^5.6.8",
     "mini-css-extract-plugin": "^2.10.2",
+    "mocha": "^12.0.3",
     "nodemon": "^3.1.14",
     "postcss": "^8.5.32",
     "sass": "^1.107.0",

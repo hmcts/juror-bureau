@@ -479,7 +479,8 @@
     let formattedDateOfBirth;
     let today = new Date();
 
-    if (attributes.dateOfBirthDay < 1 ||
+    if (typeof attributes.dateOfBirthDay === 'undefined' ||
+      attributes.dateOfBirthDay < 1 ||
       attributes.dateOfBirthDay > 31 ||
       attributes.dateOfBirthDay === '') {
       dayValididty = false;
@@ -487,7 +488,8 @@
       message.details.push('Date of birth must include a valid day');
       message.summaryLink = 'dateOfBirthDay';
     }
-    if (attributes.dateOfBirthMonth < 1 ||
+    if (typeof attributes.dateOfBirthMonth === 'undefined' ||
+      attributes.dateOfBirthMonth < 1 ||
       attributes.dateOfBirthMonth > 12 ||
       attributes.dateOfBirthMonth === '') {
       monthValididty = false;
@@ -495,7 +497,7 @@
       message.details.push('Date of birth must include a valid month');
       message.summaryLink = 'dateOfBirthMonth';
     }
-    if (attributes.dateOfBirthYear.length !== 4) {
+    if (typeof attributes.dateOfBirthYear === 'undefined' || attributes.dateOfBirthYear.length !== 4) {
       yearValididty = false;
       message.summary = 'Date of birth must include a valid year';
       message.details.push('Date of birth must include a valid year');
@@ -517,12 +519,9 @@
     }
 
     formattedDateOfBirth = moment([
-      typeof attributes.dateOfBirthYear !== 'undefined'
-        ? attributes.dateOfBirthYear : {},
-      typeof attributes.dateOfBirthMonth !== 'undefined'
-        ? attributes.dateOfBirthMonth : {},
-      typeof attributes.dateOfBirthDay !== 'undefined'
-        ? attributes.dateOfBirthDay : {},
+      attributes.dateOfBirthYear,
+      attributes.dateOfBirthMonth,
+      attributes.dateOfBirthDay,
     ].map(function(val) {
       return val;
     }).join('-'), 'YYYY-MM-DD');

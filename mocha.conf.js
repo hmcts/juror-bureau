@@ -1,19 +1,23 @@
-import chai from 'chai';
+import { assert, expect, should, use } from 'chai';
+import chaiAsPromised from 'chai-as-promised';
+import chaiThings from 'chai-things';
+import sinon from 'sinon';
+import sinonChai from 'sinon-chai';
 
 ;(function(){
   'use strict';
 
   // Load Chai assertions
-  global.expect = chai.expect;
-  global.assert = chai.assert;
-  chai.should();
+  global.expect = expect;
+  global.assert = assert;
+  should();
 
   // Load Sinon
-  global.sinon = require('sinon');
+  global.sinon = sinon;
 
   // Initialize Chai plugins
-  chai.use(require('sinon-chai'));
-  chai.use(require('chai-as-promised'));
-  chai.use(require('chai-things'))
+  use(sinonChai);
+  use(chaiAsPromised);
+  use(chaiThings);
 
 })();

@@ -2,6 +2,7 @@
   'use strict';
 
   require('./custom-validation');
+  require('./date-picker');
 
   module.exports.reassignBeforeProcess = () => {
     return {
