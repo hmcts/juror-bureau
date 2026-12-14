@@ -8,26 +8,27 @@
   const deferralDateAndReason = require('./deferral-mod').deferralDateAndReason;
   const deferralDateAndPool = require('./deferral-mod').deferralDateAndPool;
 
-  describe('Excusal form validators:', function() {
+  describe('Deferral reason and decision validator:', function() {
 
-    it('should validate a valid request', function() {
-      var mockRequest = {
+    it('should validate a refused deferral without a deferral date', function() {
+      const mockRequest = {
         deferralDecision: 'REFUSE',
         deferralReason: 'A',
       };
 
-      const validatorResult = validate(mockRequest, allocationValidator());
+      const validatorResult = validate(mockRequest, allocationValidator(mockRequest));
 
       expect(validatorResult).to.be.undefined;
     });
 
     it('should try to validate an invalid request - empty fields', function() {
-      var mockRequest = {
+      const mockRequest = {
         deferralReason: '',
         deferralDecision: '',
+        deferralDate: '',
       };
 
-      const validatorResult = validate(mockRequest, allocationValidator());
+      const validatorResult = validate(mockRequest, allocationValidator(mockRequest));
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('deferralReason');
@@ -38,55 +39,28 @@
       expect(validatorResult.deferralDecision[0].details).to.equal('Select whether you want to grant or refuse this deferral');
     });
 
-    it('should validate deferral update - granted and deferral date selection checked', function() {
+    it('should validate a granted deferral with a valid date', function() {
       const mockRequest = {
         deferralReason: 'A',
         deferralDecision: 'GRANT',
-        deferralDateSelection: '10/01/2023',
+        deferralDate: '10/01/2025',
       };
+      const minDate = new Date('2025-01-01T00:00:00Z');
+      const maxDate = new Date('2026-01-01T00:00:00Z');
 
-      const validatorResult = validate(mockRequest, allocationValidator());
+      const validatorResult = validate(mockRequest, allocationValidator(mockRequest, minDate, maxDate));
 
       expect(validatorResult).to.be.undefined;
     });
 
-    it('should validate deferral update - granted and no deferral date selection checked', function() {
+    it('should require a date for a granted deferral', function() {
       const mockRequest = {
         deferralReason: 'A',
         deferralDecision: 'GRANT',
-        deferralDateSelection: '',
-      };
-
-      const validatorResult = validate(mockRequest, allocationValidator());
-
-      expect(validatorResult).to.be.an('object');
-      expect(validatorResult).to.have.ownPropertyDescriptor('deferralDateSelection');
-      expect(validatorResult.deferralDateSelection[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.deferralDateSelection[0].details).to.equal('Select a date to defer to');
-    });
-
-    it('should validate deferral update - granted and other deferral date checked - and date entered', function() {
-      const mockRequest = {
-        deferralReason: 'A',
-        deferralDecision: 'GRANT',
-        deferralDateSelection: 'otherDate',
-        deferralDate: '10/01/2023',
-      };
-
-      const validatorResult = validate(mockRequest, allocationValidator());
-
-      expect(validatorResult).to.be.undefined;
-    });
-
-    it('should validate deferral update - granted and other deferral date checked - and no date entered', function() {
-      const mockRequest = {
-        deferralReason: 'A',
-        deferralDecision: 'GRANT',
-        deferralDateSelection: 'otherDate',
         deferralDate: '',
       };
 
-      const validatorResult = validate(mockRequest, allocationValidator());
+      const validatorResult = validate(mockRequest, allocationValidator(mockRequest));
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('deferralDate');
@@ -94,32 +68,48 @@
       expect(validatorResult.deferralDate[0].details).to.equal('Enter a date to defer to');
     });
 
-    it('should try to validate an invalid request - missing deferral code', function() {
-      const mockRequest = {
-        deferralReason: '',
-        deferralDecision: 'REFUSE',
-      };
-
-      const validatorResult = validate(mockRequest, allocationValidator());
-
-      expect(validatorResult).to.be.an('object');
-      expect(validatorResult).to.have.ownPropertyDescriptor('deferralReason');
-      expect(validatorResult.deferralReason[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.deferralReason[0].details).to.equal('Select a reason for this deferral request');
-    });
-
-    it('should try to validate an invalid request - missing deferral decision', function() {
+    it('should reject a granted deferral date before the minimum date', function() {
       const mockRequest = {
         deferralReason: 'A',
-        deferralDecision: '',
+        deferralDecision: 'GRANT',
+        deferralDate: '31/12/2024',
       };
+      const minDate = new Date('2025-01-01T00:00:00Z');
+      const maxDate = new Date('2026-01-01T00:00:00Z');
 
-      const validatorResult = validate(mockRequest, allocationValidator());
+      const validatorResult = validate(mockRequest, allocationValidator(mockRequest, minDate, maxDate));
 
-      expect(validatorResult).to.be.an('object');
-      expect(validatorResult).to.have.ownPropertyDescriptor('deferralDecision');
-      expect(validatorResult.deferralDecision[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.deferralDecision[0].details).to.equal('Select whether you want to grant or refuse this deferral');
+      expect(validatorResult.deferralDate[0].details).to.equal('Date cannot be earlier than original summons date');
+    });
+
+    it('should reject a granted deferral date after the maximum date', function() {
+      const mockRequest = {
+        deferralReason: 'A',
+        deferralDecision: 'GRANT',
+        deferralDate: '02/01/2026',
+      };
+      const minDate = new Date('2025-01-01T00:00:00Z');
+      const maxDate = new Date('2026-01-01T00:00:00Z');
+
+      const validatorResult = validate(mockRequest, allocationValidator(mockRequest, minDate, maxDate));
+
+      expect(validatorResult.deferralDate[0].details).to.equal(
+        'Date cannot be more than 12 months after the original summons date'
+      );
+    });
+
+    it('should allow a manager to grant a deferral after the maximum date', function() {
+      const mockRequest = {
+        deferralReason: 'A',
+        deferralDecision: 'GRANT',
+        deferralDate: '02/01/2026',
+      };
+      const minDate = new Date('2025-01-01T00:00:00Z');
+      const maxDate = new Date('2026-01-01T00:00:00Z');
+
+      const validatorResult = validate(mockRequest, allocationValidator(mockRequest, minDate, maxDate, true));
+
+      expect(validatorResult).to.be.undefined;
     });
 
   });
