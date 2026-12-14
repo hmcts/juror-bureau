@@ -2,7 +2,6 @@
 (function() {
   'use strict';
 
-  const validate = require('validate.js');
   const moment = require('moment');
   const allocationValidator = require('../deferral-mod').deferralReasonAndDecision;
   const deferralDateAndReason = require('../deferral-mod').deferralDateAndReason;
@@ -16,7 +15,7 @@
         deferralReason: 'A',
       };
 
-      const validatorResult = validate(mockRequest, allocationValidator(mockRequest));
+      const validatorResult = allocationValidator(mockRequest);
 
       expect(validatorResult).to.be.undefined;
     });
@@ -28,7 +27,7 @@
         deferralDate: '',
       };
 
-      const validatorResult = validate(mockRequest, allocationValidator(mockRequest));
+      const validatorResult = allocationValidator(mockRequest);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('deferralReason');
@@ -48,7 +47,7 @@
       const minDate = new Date('2025-01-01T00:00:00Z');
       const maxDate = new Date('2026-01-01T00:00:00Z');
 
-      const validatorResult = validate(mockRequest, allocationValidator(mockRequest, minDate, maxDate));
+      const validatorResult = allocationValidator(mockRequest, minDate, maxDate);
 
       expect(validatorResult).to.be.undefined;
     });
@@ -60,7 +59,7 @@
         deferralDate: '',
       };
 
-      const validatorResult = validate(mockRequest, allocationValidator(mockRequest));
+      const validatorResult = allocationValidator(mockRequest);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('deferralDate');
@@ -77,7 +76,7 @@
       const minDate = new Date('2025-01-01T00:00:00Z');
       const maxDate = new Date('2026-01-01T00:00:00Z');
 
-      const validatorResult = validate(mockRequest, allocationValidator(mockRequest, minDate, maxDate));
+      const validatorResult = allocationValidator(mockRequest, minDate, maxDate);
 
       expect(validatorResult.deferralDate[0].details).to.equal('Date cannot be earlier than original summons date');
     });
@@ -91,7 +90,7 @@
       const minDate = new Date('2025-01-01T00:00:00Z');
       const maxDate = new Date('2026-01-01T00:00:00Z');
 
-      const validatorResult = validate(mockRequest, allocationValidator(mockRequest, minDate, maxDate));
+      const validatorResult = allocationValidator(mockRequest, minDate, maxDate);
 
       expect(validatorResult.deferralDate[0].details).to.equal(
         'Date cannot be more than 12 months after the original summons date'
@@ -107,7 +106,7 @@
       const minDate = new Date('2025-01-01T00:00:00Z');
       const maxDate = new Date('2026-01-01T00:00:00Z');
 
-      const validatorResult = validate(mockRequest, allocationValidator(mockRequest, minDate, maxDate, true));
+      const validatorResult = allocationValidator(mockRequest, minDate, maxDate, true);
 
       expect(validatorResult).to.be.undefined;
     });
@@ -125,7 +124,7 @@
         deferralReason: 'A',
       };
 
-      const validatorResult = validate(mockRequest, deferralDateAndReason(minDate, maxDate));
+      const validatorResult = deferralDateAndReason(mockRequest, minDate, maxDate);
 
       expect(validatorResult).to.be.undefined;
     });
@@ -136,7 +135,7 @@
         deferralReason: '',
       };
 
-      const validatorResult = validate(mockRequest, deferralDateAndReason(minDate, maxDate));
+      const validatorResult = deferralDateAndReason(mockRequest, minDate, maxDate);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('deferralDate');
@@ -153,7 +152,7 @@
         deferralReason: 'A',
       };
 
-      const validatorResult = validate(mockRequest, deferralDateAndReason(minDate, maxDate));
+      const validatorResult = deferralDateAndReason(mockRequest, minDate, maxDate);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('deferralDate');
@@ -167,7 +166,7 @@
         deferralReason: '',
       };
 
-      const validatorResult = validate(mockRequest, deferralDateAndReason(minDate, maxDate));
+      const validatorResult = deferralDateAndReason(mockRequest, minDate, maxDate);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('deferralReason');
@@ -184,7 +183,7 @@
         deferralDateAndPool: '01/01/2023_123456789',
       };
 
-      const validatorResult = validate(mockRequest, deferralDateAndPool());
+      const validatorResult = deferralDateAndPool(mockRequest);
 
       expect(validatorResult).to.be.undefined;
     });
@@ -194,7 +193,7 @@
         deferralDateAndPool: '',
       };
 
-      const validatorResult = validate(mockRequest, deferralDateAndPool());
+      const validatorResult = deferralDateAndPool(mockRequest);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('deferralDateAndPool');

@@ -8,7 +8,10 @@
   const { dateFilter, makeDate } = require('../../../components/filters');
   const { isCourtUser, isTeamLeader, isBureauUser, isManager } = require('../../../components/auth/user-type');
   const { deferralPoolsObject: activePoolsObj, changeDeferralObject, deleteDeferralObject } = require('../../../objects/deferral-mod');
-  const { deferralDateAndReason: changeDeferralValidator, deferralDateAndPool: deferralPoolValidator } = require('../../../config/validation/deferral-mod');
+  const {
+    deferralDateAndReason: changeDeferralValidator,
+    deferralDateAndPool: deferralPoolValidator,
+  } = require('../../../config/validation/joi-validators/deferral-mod');
   const { record: jurorRecordObject, editDetails: editJurorDetailsObject } = require('../../../objects/juror-record');
   const { overviewDetails: overviewDetailsValidator, extraSupport: extraSupportValidator, thirdParty: thirdPartyValidator } = require('../../../config/validation/edit-juror-details-mod');
   const paperReplyValidator = require('../../../config/validation/joi-validators/paper-reply');
@@ -142,7 +145,12 @@
   module.exports.postEditDeferral = (app) => {
     return (req, res) => {
       const { jurorNumber } = req.params;
-      let validatorResult = validate(req.body, changeDeferralValidator(req.session.minDate, req.session.maxDate, isManager(req)));
+      let validatorResult = changeDeferralValidator(
+        req.body,
+        req.session.minDate,
+        req.session.maxDate,
+        isManager(req),
+      );
 
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
@@ -327,7 +335,7 @@
     return (req, res) => {
       const { jurorNumber } = req.params;
 
-      let validatorResult = validate(req.body, deferralPoolValidator());
+      let validatorResult = deferralPoolValidator(req.body);
 
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;

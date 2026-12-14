@@ -2,8 +2,7 @@
 (function() {
   'use strict';
 
-  var validate = require('validate.js')
-    , excusalValidator = require('../excusal-mod')
+  var excusalValidator = require('../excusal-mod')
     , validatorResult = null;
 
   describe('Excusal form validators:', function() {
@@ -18,7 +17,7 @@
         excusalCode: "A",
       };
 
-      validatorResult = validate(mockRequest, excusalValidator());
+      validatorResult = excusalValidator(mockRequest);
 
       expect(validatorResult).to.be.undefined;
     });
@@ -29,7 +28,7 @@
         excusalCode: "",
       };
 
-      validatorResult = validate(mockRequest, excusalValidator());
+      validatorResult = excusalValidator(mockRequest);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('excusalCode');
@@ -46,7 +45,7 @@
         excusalCode: "",
       };
 
-      validatorResult = validate(mockRequest, excusalValidator());
+      validatorResult = excusalValidator(mockRequest);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('excusalCode');
@@ -60,7 +59,7 @@
           excusalCode: "A",
         };
   
-        validatorResult = validate(mockRequest, excusalValidator());
+        validatorResult = excusalValidator(mockRequest);
   
         expect(validatorResult).to.be.an('object');
         expect(validatorResult).to.have.ownPropertyDescriptor('excusalDecision');

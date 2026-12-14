@@ -21,7 +21,7 @@
     "test:a11y": "echo TODO: a11y",
     "test:smoke": "echo TODO: smoke",
     "test:functional": "echo TODO: functional",
-    "test:validation": "mocha --require ./mocha.conf.js \"server/config/validation/tests/**/*.spec.js\" \"server/config/validation/joi-validators/tests/**/*.spec.js\"",
+    "test:validation": "mocha --require ./mocha.conf.js \"server/config/validation/joi-validators/tests/**/*.spec.js\"",
     "cichecks": "echo TODO: cichecks",
     "fortifyScan": "./fortify/gradlew -p ./fortify fortifyScan"
   },

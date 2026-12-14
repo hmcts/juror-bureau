@@ -2,8 +2,7 @@
 (function() {
     'use strict';
   
-    var validate = require('validate.js')
-      , postponeValidator = require('../postpone')
+    var postponeValidator = require('../postpone')
       , validatorResult = null
       , moment = require('moment');
   
@@ -20,7 +19,7 @@
             
         };
   
-        validatorResult = validate(mockRequest, postponeValidator.postponeDate(originalDate));
+        validatorResult = postponeValidator.postponeDate(mockRequest, originalDate);
         expect(validatorResult).to.be.undefined;
       });
   
@@ -32,14 +31,14 @@
             
         };
   
-        validatorResult = validate(mockRequest, postponeValidator.postponeDate(originalDate));
+        validatorResult = postponeValidator.postponeDate(mockRequest, originalDate);
        
 
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.postponeTo[0]).to.have.ownPropertyDescriptor('summary');
         expect(validatorResult.postponeTo[0]).to.have.ownPropertyDescriptor('details');
         expect(validatorResult.postponeTo[0].summary).to.equal('Enter a new service start date to postpone to');
-        expect(validatorResult.postponeTo[0].details[0]).to.equal('Enter a new service start date to postpone to');
+        expect(validatorResult.postponeTo[0].details).to.equal('Enter a new service start date to postpone to');
 
       });
 
@@ -50,13 +49,13 @@
             
         };
   
-        validatorResult = validate(mockRequest, postponeValidator.postponeDate(originalDate));
+        validatorResult = postponeValidator.postponeDate(mockRequest, originalDate);
 
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.postponeTo[0]).to.have.ownPropertyDescriptor('summary');
         expect(validatorResult.postponeTo[0]).to.have.ownPropertyDescriptor('details');
         expect(validatorResult.postponeTo[0].summary).to.equal('Enter a new service start date in the correct format, for example, 31/01/2023');
-        expect(validatorResult.postponeTo[0].details[0]).to.equal('Enter a new service start date in the correct format, for example, 31/01/2023');
+        expect(validatorResult.postponeTo[0].details).to.equal('Enter a new service start date in the correct format, for example, 31/01/2023');
 
       });
 
@@ -67,13 +66,13 @@
             
         };
   
-        validatorResult = validate(mockRequest, postponeValidator.postponeDate(originalDate));
+        validatorResult = postponeValidator.postponeDate(mockRequest, originalDate);
 
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.postponeTo[0]).to.have.ownPropertyDescriptor('summary');
         expect(validatorResult.postponeTo[0]).to.have.ownPropertyDescriptor('details');
         expect(validatorResult.postponeTo[0].summary).to.equal('Enter a new service start date in the correct format, for example, 31/01/2023');
-        expect(validatorResult.postponeTo[0].details[0]).to.equal('Enter a new service start date in the correct format, for example, 31/01/2023');
+        expect(validatorResult.postponeTo[0].details).to.equal('Enter a new service start date in the correct format, for example, 31/01/2023');
 
       });
 
@@ -84,13 +83,13 @@
             
         };
   
-        validatorResult = validate(mockRequest, postponeValidator.postponeDate(originalDate));
+        validatorResult = postponeValidator.postponeDate(mockRequest, originalDate);
 
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.postponeTo[0]).to.have.ownPropertyDescriptor('summary');
         expect(validatorResult.postponeTo[0]).to.have.ownPropertyDescriptor('details');
         expect(validatorResult.postponeTo[0].summary).to.equal('Enter a new service start date in the correct format, for example, 31/01/2023');
-        expect(validatorResult.postponeTo[0].details[0]).to.equal('Enter a new service start date in the correct format, for example, 31/01/2023');
+        expect(validatorResult.postponeTo[0].details).to.equal('Enter a new service start date in the correct format, for example, 31/01/2023');
 
       });
 
@@ -101,13 +100,13 @@
             
         };
   
-        validatorResult = validate(mockRequest, postponeValidator.postponeDate(originalDate));
+        validatorResult = postponeValidator.postponeDate(mockRequest, originalDate);
 
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.postponeTo[0]).to.have.ownPropertyDescriptor('summary');
         expect(validatorResult.postponeTo[0]).to.have.ownPropertyDescriptor('details');
         expect(validatorResult.postponeTo[0].summary).to.equal('New service start date cannot be earlier than the original summons start date');
-        expect(validatorResult.postponeTo[0].details[0]).to.equal('New service start date cannot be earlier than the original summons start date');
+        expect(validatorResult.postponeTo[0].details).to.equal('New service start date cannot be earlier than the original summons start date');
 
       });
 
@@ -118,13 +117,13 @@
             
         };
   
-        validatorResult = validate(mockRequest, postponeValidator.postponeDate(originalDate));
+        validatorResult = postponeValidator.postponeDate(mockRequest, originalDate);
 
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.postponeTo[0]).to.have.ownPropertyDescriptor('summary');
         expect(validatorResult.postponeTo[0]).to.have.ownPropertyDescriptor('details');
         expect(validatorResult.postponeTo[0].summary).to.equal('New service start date cannot be more than 12 months after the original summons start date');
-        expect(validatorResult.postponeTo[0].details[0]).to.equal('New service start date cannot be more than 12 months after the original summons start date');
+        expect(validatorResult.postponeTo[0].details).to.equal('New service start date cannot be more than 12 months after the original summons start date');
 
       });
   
@@ -135,7 +134,7 @@
             deferralDateAndPool: '2024-03-21_415240302',
         };
   
-        validatorResult = validate(mockRequest, postponeValidator.postponePool());
+        validatorResult = postponeValidator.postponePool(mockRequest);
         expect(validatorResult).to.be.undefined;
       });
 
@@ -144,7 +143,7 @@
             deferralDateAndPool: '',
         };
   
-        validatorResult = validate(mockRequest, postponeValidator.postponePool());
+        validatorResult = postponeValidator.postponePool(mockRequest);
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.deferralDateAndPool[0]).to.have.ownPropertyDescriptor('summary');
         expect(validatorResult.deferralDateAndPool[0]).to.have.ownPropertyDescriptor('details');

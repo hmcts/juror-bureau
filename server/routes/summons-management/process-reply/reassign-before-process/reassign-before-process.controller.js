@@ -2,7 +2,6 @@
   'use strict';
 
   const _ = require('lodash');
-  const validate = require('validate.js');
   const modUtils = require('../../../../lib/mod-utils.js');
   const reassignBeforeProcessValidator = require('../../../../config/validation/joi-validators/reassign-before-process.js')
     .reassignBeforeProcess;
@@ -12,7 +11,7 @@
   const requestCourtsObj = require('../../../../objects/request-pool').fetchCourts;
   const { systemCodesDAO } = require('../../../../objects/administration');
   const excusalObj = require('../../../../objects/excusal-mod.js').excusalObject;
-  const excusalValidator = require('../../../../config/validation/excusal-mod.js');
+  const excusalValidator = require('../../../../config/validation/joi-validators/excusal-mod.js');
   const requestObj = require('../../../../objects/pool-management.js').reassignJurors;
   const { record } = require('../../../../objects/juror-record.js');
 
@@ -382,7 +381,7 @@
   module.exports.postReassignBeforeProcessExcusal = (app) => (req, res) => {
     const { id, type, action } = req.params;
 
-    const validatorResult = validate(req.body, excusalValidator());
+    const validatorResult = excusalValidator(req.body);
 
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;

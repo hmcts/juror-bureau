@@ -2,10 +2,9 @@
 (function() {
   'use strict';
 
-  const validate = require('validate.js');
   const validator = require('../dashboard-deferral-excusal');
 
-  const validateRequest = (body) => validate(body, validator({ body }));
+  const validateRequest = (body) => validator(body);
 
   describe('Deferral and excusal dashboard validators:', function() {
     it('accepts a valid date range', function() {
