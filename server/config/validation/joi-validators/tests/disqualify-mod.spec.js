@@ -2,8 +2,7 @@
 (function() {
     'use strict';
   
-    var validate = require('validate.js')
-      , disqualifyValidator = require('../disqualify-mod')
+    var disqualifyValidator = require('../disqualify-mod')
       , validatorResult = null;
   
     describe('Disqualify form validators:', function() {
@@ -17,7 +16,7 @@
             disqualifyReason: 'A'
         };
   
-        validatorResult = validate(mockRequest, disqualifyValidator());
+        validatorResult = disqualifyValidator(mockRequest);
   
         expect(validatorResult).to.be.undefined;
       });
@@ -27,7 +26,7 @@
           disqualifyReason: ''
         };
   
-        validatorResult = validate(mockRequest, disqualifyValidator());
+        validatorResult = disqualifyValidator(mockRequest);
   
         expect(validatorResult).to.be.an('object');
         expect(validatorResult).to.have.ownPropertyDescriptor('disqualifyReason');

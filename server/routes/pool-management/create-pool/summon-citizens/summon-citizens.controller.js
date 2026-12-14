@@ -3,7 +3,7 @@
 
   var _ = require('lodash')
     , modUtils = require('../../../../lib/mod-utils')
-    , additionalSummonsValidator = require('../../../../config/validation/additional-summons')
+    , additionalSummonsValidator = require('../../../../config/validation/joi-validators/additional-summons')
     , courtNameOrLocationValidator = require('../../../../config/validation/request-pool').courtNameOrLocation
     , deferralsValidator = require('../../../../config/validation/request-pool').numberOfDeferrals
     , dateFilter = require('../../../../components/filters/').dateFilter
@@ -151,7 +151,10 @@
           }));
         };
 
-      validatorResult = validate(req.body, additionalSummonsValidator(req.session[`summonJurors-${poolNumber}`].courtYield));
+      validatorResult = additionalSummonsValidator(
+        req.body,
+        req.session[`summonJurors-${poolNumber}`].courtYield
+      );
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;

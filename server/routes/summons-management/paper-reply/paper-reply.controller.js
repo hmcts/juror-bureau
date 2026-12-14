@@ -9,9 +9,8 @@
   const getJurorDetailsObj = require('../../../objects/juror-record').record;
   const { changeName: fixNameObj } = require('../../../objects/juror-record');
   const { systemCodesDAO } = require('../../../objects/administration');
-  const paperReplyValidator = require('../../../config/validation/paper-reply');
+  const paperReplyValidator = require('../../../config/validation/joi-validators/paper-reply');
   const { updateStatus } = require('../../../objects/summons-management');
-  const validate = require('validate.js');
   const { isCourtUser, isTeamLeader } = require('../../../components/auth/user-type');
 
   const countErrors = (tmpErrors) => typeof tmpErrors !== 'undefined' ? Object.keys(tmpErrors).length : 0;
@@ -152,7 +151,7 @@
       jurorNumber,
     });
 
-    const detailsValidatorResult = validate(req.body, paperReplyValidator.jurorDetails());
+    const detailsValidatorResult = paperReplyValidator.jurorDetails(req.body);
 
     modUtils.stripSpacesFromPhoneNumbersInBody(req);
 
@@ -169,7 +168,7 @@
 
     let thirdPartyValidatorResult;
     if (req.body.thirdPartyEnabled === 'yes' && isThirdParty) {
-      thirdPartyValidatorResult = validate(req.body, paperReplyValidator.thirdParty());
+      thirdPartyValidatorResult = paperReplyValidator.thirdParty(req.body);
       // build thirdParty Object if any detail in the relationship field
       tempThirdParty.relationship = req.body.relationship;
       if (req.body.thirdPartyReason === 'other') {
@@ -256,7 +255,7 @@
   module.exports.postEligibility = (app) => (req, res) => {
     req.session.paperResponseDetails.eligibility = createEligibilityObject(req.body);
 
-    const validatorResult = validate(req.body, paperReplyValidator.eligibility());
+    const validatorResult = paperReplyValidator.eligibility(req.body);
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
       req.session.formFields = req.body;
@@ -592,7 +591,7 @@
       jurorNumber,
     });
 
-    validatorResult = validate(req.body, paperReplyValidator.cjsEmployment());
+    validatorResult = paperReplyValidator.cjsEmployment(req.body);
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
       req.session.formFields = req.body;
@@ -718,7 +717,7 @@
       jurorNumber,
     });
 
-    const validatorResult = validate(req.body, paperReplyValidator.reasonableAdjustments());
+    const validatorResult = paperReplyValidator.reasonableAdjustments(req.body);
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
       req.session.formFields = req.body;
@@ -971,7 +970,7 @@
       }
     }
     
-    const validatorResult = validate(req.body, paperReplyValidator.jurorName());
+    const validatorResult = paperReplyValidator.jurorName(req.body);
 
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
@@ -1045,7 +1044,7 @@
   module.exports.postEditAddress = (app) => (req, res) => {
     const jurorNumber = req.params['id'];
 
-    const validatorResult = validate(req.body, paperReplyValidator.jurorAddress());
+    const validatorResult = paperReplyValidator.jurorAddress(req.body);
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
       req.session.formFields = req.body;

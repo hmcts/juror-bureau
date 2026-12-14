@@ -2,10 +2,9 @@
 (function() {
   'use strict';
 
-  const validate = require('validate.js');
   const editCjsEmploymentValidator = require('../edit-cjs-employment');
 
-  const validateRequest = (body) => validate(body, editCjsEmploymentValidator());
+  const validateRequest = (body) => editCjsEmploymentValidator(body);
 
   describe('Edit CJS employment validators:', function() {
     it('accepts a person who was not directly employed by a CJS organisation', function() {

@@ -4,7 +4,7 @@
   const _ = require('lodash');
   const validate = require('validate.js');
   const modUtils = require('../../../../lib/mod-utils.js');
-  const reassignBeforeProcessValidator = require('../../../../config/validation/reassign-before-process.js')
+  const reassignBeforeProcessValidator = require('../../../../config/validation/joi-validators/reassign-before-process.js')
     .reassignBeforeProcess;
   const CourtNameOrLocationValidator = require('../../../../config/validation/request-pool.js').courtNameOrLocation;
   const selectedActivePoolValidator = require('../../../../config/validation/pool-management.js')
@@ -91,7 +91,7 @@
 
   module.exports.postReassignBeforeProcess = (app) =>  async (req, res) => {
     const { id, type, action } = req.params;
-    let validatorResult = validate(req.body, reassignBeforeProcessValidator());
+    let validatorResult = reassignBeforeProcessValidator(req.body);
 
     if (typeof validatorResult === 'undefined' && req.body.selectCourt === 'differentCourt') {
       validatorResult = validate(req.body, CourtNameOrLocationValidator());

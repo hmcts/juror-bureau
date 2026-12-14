@@ -1,8 +1,7 @@
 (function() {
   'use strict';
 
-  var validate = require('validate.js')
-    , validator = require('../summons-management')
+  var validator = require('../summons-management')
     , validatorResult = null;
 
   describe('Summons management validators:', function() {
@@ -16,7 +15,7 @@
         processActionType: 'responded',
       };
 
-      validatorResult = validate(mockBody, validator.processAction());
+      validatorResult = validator.processAction(mockBody);
 
       expect(validatorResult).to.be.undefined;
     });
@@ -24,7 +23,7 @@
     it('should validate the process reply action select - unhappy path', function() {
       var mockBody = {};
 
-      validatorResult = validate(mockBody, validator.processAction());
+      validatorResult = validator.processAction(mockBody);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('processActionType');
@@ -43,7 +42,7 @@
         'info-jurorDetails': 'dateOfBirth',
       };
 
-      validatorResult = validate(mockBody, validator.requestInfo());
+      validatorResult = validator.requestInfo(mockBody);
 
       expect(validatorResult).to.be.undefined;
     });
@@ -53,7 +52,7 @@
         _csrf: 'some-csrf-token',
       };
 
-      validatorResult = validate(mockBody, validator.requestInfo());
+      validatorResult = validator.requestInfo(mockBody);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('requestInfo');

@@ -2,8 +2,7 @@
 (function() {
     'use strict';
   
-    var validate = require('validate.js')
-      , allocationValidator = require('../allocation')
+    var allocationValidator = require('../allocation')
       , validatorResult = null;
   
     describe('Assign replies validators:', function() {
@@ -20,7 +19,7 @@
             selectedstaff: 'JOE',
         };
   
-        validatorResult = validate(mockRequest, allocationValidator());
+        validatorResult = allocationValidator(mockRequest);
 
         expect(validatorResult).to.be.undefined;
       });
@@ -33,7 +32,7 @@
             selectedstaff: 'JOE',
         };
 
-        validatorResult = validate(mockRequest, allocationValidator());
+        validatorResult = allocationValidator(mockRequest);
   
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.replies[0]).to.have.ownPropertyDescriptor('summary');
@@ -47,11 +46,24 @@
             allocateNonUrgent: '30',
         };
 
-        validatorResult = validate(mockRequest, allocationValidator());
+        validatorResult = allocationValidator(mockRequest);
   
         expect(validatorResult).to.be.an('object');
         expect(validatorResult.staff[0]).to.have.ownPropertyDescriptor('summary');
         expect(validatorResult.staff[0].summary).to.equal('Select at least 1 officer to assign replies to');
+      });
+
+      it('should return reply and staff errors together', function() {
+        var mockRequest = {
+            allocateSuperUrgent: '',
+            allocateUrgent: '',
+            allocateNonUrgent: '',
+        };
+
+        validatorResult = allocationValidator(mockRequest);
+
+        expect(validatorResult).to.have.property('replies');
+        expect(validatorResult).to.have.property('staff');
       });
   
     });

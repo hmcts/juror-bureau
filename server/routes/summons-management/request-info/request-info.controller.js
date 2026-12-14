@@ -2,8 +2,7 @@
   'use strict';
 
   const _ = require('lodash');
-  const validate = require('validate.js');
-  const summonsValidator = require('../../../config/validation/summons-management');
+  const summonsValidator = require('../../../config/validation/joi-validators/summons-management');
   const requestInfoObj = require('../../../objects/summons-management').requestInfoObject;
   const { makeManualError } = require('../../../lib/mod-utils');
 
@@ -41,7 +40,7 @@
     const { id, type } = req.params;
     let letterInfoDto = [];
 
-    const validatorResult = validate(req.body, summonsValidator.requestInfo());
+    const validatorResult = summonsValidator.requestInfo(req.body);
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
 

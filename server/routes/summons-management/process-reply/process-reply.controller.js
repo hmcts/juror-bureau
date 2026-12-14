@@ -2,10 +2,9 @@
 'use strict';
 
 const _ = require('lodash');
-const summonsValidator = require('../../../config/validation/summons-management');
+const summonsValidator = require('../../../config/validation/joi-validators/summons-management');
 const digitalResponseObj = require('../../../objects/response-detail').object;
 const paperResponseObj = require('../../../objects/paper-reply').paperReplyObject;
-const validate = require('validate.js');
 const moment = require('moment');
 
 module.exports.checkOwner = (app) => async (req, res, next) =>{
@@ -108,7 +107,7 @@ module.exports.postProcessReply = (app) => (req, res) => {
   delete req.session.deferralDates;
   delete req.session.deferralSelectedReason;
 
-  const validatorResult = validate(req.body, summonsValidator.processAction());
+  const validatorResult = summonsValidator.processAction(req.body);
   if (typeof validatorResult !== 'undefined') {
     req.session.errors = validatorResult;
     req.session.formFields = req.body;

@@ -6,8 +6,7 @@
   const summonsUpdate = require('../../../objects/summons-management').summonsUpdate;
   const { hasBeenModified, generalError } = require('./summons-update-common');
   const { getEligibilityDetails, mergeMentalHealthInfo, createEligibilityObject } = require('../paper-reply/paper-reply.controller');
-  const paperReplyValidator = require('../../../config/validation/paper-reply');
-  const { validate } = require('validate.js');
+  const paperReplyValidator = require('../../../config/validation/joi-validators/paper-reply');
 
   module.exports.get = (app) => async (req, res) => {
     const { id, type } = req.params;
@@ -57,7 +56,7 @@
 
     const eligibility = createEligibilityObject(req.body);
 
-    const validatorResult = validate(req.body, paperReplyValidator.eligibility());
+    const validatorResult = paperReplyValidator.eligibility(req.body);
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
       req.session.formFields = req.body;

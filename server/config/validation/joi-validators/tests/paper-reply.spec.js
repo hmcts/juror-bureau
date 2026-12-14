@@ -2,7 +2,6 @@
 (function() {
   'use strict';
 
-  const validate = require('validate.js');
   const validator = require('../paper-reply');
 
   const expectError = function(result, field, message) {
@@ -19,11 +18,11 @@
       };
 
       it('accepts a valid juror name', function() {
-        expect(validate(validName, validator.jurorName())).to.be.undefined;
+        expect(validator.jurorName(validName)).to.be.undefined;
       });
 
       it('requires a first and last name', function() {
-        const result = validate({ title: 'Mr', firstName: '', lastName: '' }, validator.jurorName());
+        const result = validator.jurorName({ title: 'Mr', firstName: '', lastName: '' });
 
         expectError(result, 'firstName', 'Please provide the first name');
         expectError(result, 'lastName', 'Please provide the last name');
@@ -35,21 +34,21 @@
         ['lastName', 'a'.repeat(26), 'Please check the last name'],
       ].forEach(function([field, value, message]) {
         it(`enforces the maximum length for ${field}`, function() {
-          const result = validate({ ...validName, [field]: value }, validator.jurorName());
+          const result = validator.jurorName({ ...validName, [field]: value });
 
           expectError(result, field, message);
         });
       });
 
       it('rejects unsupported characters in a name', function() {
-        const result = validate({ ...validName, firstName: 'Alex|Example' }, validator.jurorName());
+        const result = validator.jurorName({ ...validName, firstName: 'Alex|Example' });
 
         expectError(result, 'firstName', 'Please check the first name');
       });
 
       it('rejects leading and trailing spaces in a name', function() {
-        const leadingResult = validate({ ...validName, firstName: ' Alex' }, validator.jurorName());
-        const trailingResult = validate({ ...validName, lastName: 'Example ' }, validator.jurorName());
+        const leadingResult = validator.jurorName({ ...validName, firstName: ' Alex' });
+        const trailingResult = validator.jurorName({ ...validName, lastName: 'Example ' });
 
         expectError(leadingResult, 'firstName', 'There is a leading space before the first name, remove before saving');
         expectError(trailingResult, 'lastName', 'There is a trailing space after the last name, remove before saving');
@@ -67,13 +66,12 @@
       };
 
       it('accepts a valid juror address', function() {
-        expect(validate(validAddress, validator.jurorAddress())).to.be.undefined;
+        expect(validator.jurorAddress(validAddress)).to.be.undefined;
       });
 
       it('requires the first address line, town or city, and postcode', function() {
-        const result = validate(
-          { ...validAddress, address1: '', address4: '', postcode: '' },
-          validator.jurorAddress()
+        const result = validator.jurorAddress(
+          { ...validAddress, address1: '', address4: '', postcode: '' }
         );
 
         expectError(result, 'address1', 'Please provide the first line of the address');
@@ -82,19 +80,19 @@
       });
 
       it('limits address lines to 35 characters', function() {
-        const result = validate({ ...validAddress, address2: 'a'.repeat(36) }, validator.jurorAddress());
+        const result = validator.jurorAddress({ ...validAddress, address2: 'a'.repeat(36) });
 
         expectError(result, 'address2', 'Please check the second line of the address');
       });
 
       it('rejects pipe and quote characters in address lines', function() {
-        const result = validate({ ...validAddress, address3: 'Flat | 2' }, validator.jurorAddress());
+        const result = validator.jurorAddress({ ...validAddress, address3: 'Flat | 2' });
 
         expectError(result, 'address3', 'Please check the third line of the address');
       });
 
       it('rejects an invalid postcode', function() {
-        const result = validate({ ...validAddress, postcode: 'invalid' }, validator.jurorAddress());
+        const result = validator.jurorAddress({ ...validAddress, postcode: 'invalid' });
 
         expectError(result, 'postcode', 'Please check the postcode');
       });
@@ -111,12 +109,12 @@
       };
 
       it('accepts valid contact details and date of birth', function() {
-        expect(validate(validDetails, validator.jurorDetails())).to.be.undefined;
+        expect(validator.jurorDetails(validDetails)).to.be.undefined;
       });
 
       it('accepts common UK and international UK phone formats', function() {
         ['07123456789', '+447123456789', '00447123456789'].forEach(function(primaryPhone) {
-          expect(validate({ ...validDetails, primaryPhone }, validator.jurorDetails())).to.be.undefined;
+          expect(validator.jurorDetails({ ...validDetails, primaryPhone })).to.be.undefined;
         });
       });
 
@@ -130,32 +128,32 @@
         ],
       ].forEach(function([primaryPhone, message]) {
         it(`rejects the invalid phone number ${primaryPhone}`, function() {
-          const result = validate({ ...validDetails, primaryPhone }, validator.jurorDetails());
+          const result = validator.jurorDetails({ ...validDetails, primaryPhone });
 
           expectError(result, 'primaryPhone', Array.isArray(message) ? message : [message]);
         });
       });
 
       it('rejects an invalid email address', function() {
-        const result = validate({ ...validDetails, emailAddress: 'not-an-email' }, validator.jurorDetails());
+        const result = validator.jurorDetails({ ...validDetails, emailAddress: 'not-an-email' });
 
         expectError(result, 'emailAddress', ['Enter a valid email address']);
       });
 
       it('requires a date of birth in the past and no more than 125 years ago', function() {
-        const futureResult = validate({ ...validDetails, dateOfBirth: '01/01/2999' }, validator.jurorDetails());
-        const oldResult = validate({ ...validDetails, dateOfBirth: '01/01/1800' }, validator.jurorDetails());
+        const futureResult = validator.jurorDetails({ ...validDetails, dateOfBirth: '01/01/2999' });
+        const oldResult = validator.jurorDetails({ ...validDetails, dateOfBirth: '01/01/1800' });
 
         expectError(futureResult, 'dateOfBirth', 'Date of birth must be in the past');
         expectError(oldResult, 'dateOfBirth', 'Date of birth cannot be more than 125 years ago');
       });
 
       it('limits relationship and other details', function() {
-        const result = validate({
+        const result = validator.jurorDetails({
           ...validDetails,
           relationship: 'a'.repeat(51),
           otherDetails: 'a'.repeat(2001),
-        }, validator.jurorDetails());
+        });
 
         expectError(
           result,
@@ -167,11 +165,6 @@
     });
 
     describe('submitted date of birth', function() {
-      const constraints = {
-        dateOfBirth: {
-          submitPaperDateOfBirth: {},
-        },
-      };
       const validDate = {
         dateOfBirth: '01/01/2000',
         dateOfBirthDay: '01',
@@ -180,11 +173,11 @@
       };
 
       it('accepts a valid submitted date of birth', function() {
-        expect(validate(validDate, constraints)).to.be.undefined;
+        expect(validator.submitPaperDateOfBirth(validDate)).to.be.undefined;
       });
 
       it('returns a validation error when the date components are missing', function() {
-        const result = validate({ dateOfBirth: '' }, constraints);
+        const result = validator.submitPaperDateOfBirth({ dateOfBirth: '' });
 
         expect(result.dateOfBirth[0].summary).to.equal('Date of birth must include a valid day and month');
       });
@@ -195,7 +188,7 @@
         ['dateOfBirthYear', '20', 'Date of birth must include a valid year'],
       ].forEach(function([field, value, message]) {
         it(`rejects an invalid ${field}`, function() {
-          const result = validate({ ...validDate, [field]: value }, constraints);
+          const result = validator.submitPaperDateOfBirth({ ...validDate, [field]: value });
 
           expectError(result, 'dateOfBirth', [message]);
         });
@@ -216,17 +209,17 @@
         ],
       ].forEach(function([invalidFields, message]) {
         it(`combines component errors as: ${message}`, function() {
-          const result = validate({ ...validDate, ...invalidFields }, constraints);
+          const result = validator.submitPaperDateOfBirth({ ...validDate, ...invalidFields });
 
           expect(result.dateOfBirth[0].summary).to.equal(message);
         });
       });
 
       it('rejects a submitted date of birth in the future', function() {
-        const result = validate({
+        const result = validator.submitPaperDateOfBirth({
           ...validDate,
           dateOfBirthYear: '2999',
-        }, constraints);
+        });
 
         expect(result.dateOfBirth[0].summary).to.equal('Date of birth cannot be in the future');
         expect(result.dateOfBirth[0].details).to.deep.equal(['Enter a date of birth that\'s in the past']);
@@ -245,7 +238,7 @@
       };
 
       it('accepts empty optional third party details', function() {
-        expect(validate(validThirdParty, validator.thirdParty())).to.be.undefined;
+        expect(validator.thirdParty(validThirdParty)).to.be.undefined;
       });
 
       [
@@ -255,18 +248,18 @@
         ['otherDetails', 1001, 'Please check the third party other reason'],
       ].forEach(function([field, length, message]) {
         it(`enforces the maximum length for third party ${field}`, function() {
-          const result = validate({ ...validThirdParty, [field]: 'a'.repeat(length) }, validator.thirdParty());
+          const result = validator.thirdParty({ ...validThirdParty, [field]: 'a'.repeat(length) });
 
           expectError(result, field, message);
         });
       });
 
       it('validates third party phone and email fields', function() {
-        const result = validate({
+        const result = validator.thirdParty({
           ...validThirdParty,
           thirdPartyMainPhone: 'not-a-phone',
           thirdPartyEmailAddress: 'not-an-email',
-        }, validator.thirdParty());
+        });
 
         expectError(result, 'thirdPartyMainPhone', ['Enter a UK telephone number']);
         expectError(result, 'thirdPartyEmailAddress', ['Enter a valid third party email address']);
@@ -282,7 +275,7 @@
         ['convictedDetails', 'Details about their criminal offence'],
       ].forEach(function([field, label]) {
         it(`limits eligibility field ${field} to 1000 characters`, function() {
-          const result = validate({ [field]: 'a'.repeat(1001) }, validator.eligibility());
+          const result = validator.eligibility({ [field]: 'a'.repeat(1001) });
 
           expectError(result, field, `${label} must be 1000 characters or fewer`);
         });
@@ -297,46 +290,38 @@
         ['cjsSystemOtherDetails', 'Other details'],
       ].forEach(function([field, label]) {
         it(`limits CJS employment field ${field} to 2000 characters`, function() {
-          const result = validate({ [field]: 'a'.repeat(2001) }, validator.cjsEmployment());
+          const result = validator.cjsEmployment({ [field]: 'a'.repeat(2001) });
 
           expectError(result, field, `${label} must be 2000 characters or less`);
         });
       });
 
       it('limits reasonable adjustment details to 2000 characters', function() {
-        const result = validate(
-          { assistanceTypeDetails: 'a'.repeat(2001) },
-          validator.reasonableAdjustments()
+        const result = validator.reasonableAdjustments(
+          { assistanceTypeDetails: 'a'.repeat(2001) }
         );
 
         expectError(result, 'assistanceTypeDetails', 'Help details must be 2000 characters or less');
       });
 
       it('accepts free text at each maximum length', function() {
-        expect(validate(
-          {
+        expect(validator.eligibility({
             livedConsecutiveDetails: 'a'.repeat(1000),
             mentalHealthActDetails: '',
             mentalHealthCapacityDetails: '',
             onBailDetails: '',
             convictedDetails: '',
-          },
-          validator.eligibility()
-        )).to.be.undefined;
-        expect(validate(
-          {
+          })).to.be.undefined;
+        expect(validator.cjsEmployment({
             cjsSystemPoliceDetails: 'a'.repeat(2000),
             cjsSystemHmPrisonDetails: '',
             cjsSystemNationalCrimeDetails: '',
             cjsSystemJudiciaryDetails: '',
             cjsSystemCourtsDetails: '',
             cjsSystemOtherDetails: '',
-          },
-          validator.cjsEmployment()
-        )).to.be.undefined;
-        expect(validate(
-          { assistanceTypeDetails: 'a'.repeat(2000) },
-          validator.reasonableAdjustments()
+          })).to.be.undefined;
+        expect(validator.reasonableAdjustments(
+          { assistanceTypeDetails: 'a'.repeat(2000) }
         )).to.be.undefined;
       });
     });

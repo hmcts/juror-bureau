@@ -1,8 +1,7 @@
 /* eslint-disable strict */
 
 const _ = require('lodash');
-const validate = require('validate.js');
-const disqualifyValidator = require('../../../config/validation/disqualify-mod');
+const disqualifyValidator = require('../../../config/validation/joi-validators/disqualify-mod');
 const { getDisqualificationReasons, disqualifyJuror } = require('../../../objects/disqualify-mod');
 const { Logger } = require('../../../components/logger');
 const { makeManualError } = require('../../../lib/mod-utils');
@@ -51,7 +50,7 @@ module.exports.postDisqualifyJurorRecord = function(app) {
   return async function(req, res) {
     const { jurorNumber } = req.params;
 
-    const validationResult = validate(req.body, disqualifyValidator());
+    const validationResult = disqualifyValidator(req.body);
 
     if (validationResult) {
       req.session.errors = validationResult;

@@ -2,8 +2,7 @@
 (function() {
   'use strict';
 
-  var validate = require('validate.js')
-    , additionalSummonsVal = require('../additional-summons')
+  var additionalSummonsVal = require('../additional-summons')
     , validatorResult = null;
 
   describe('Additional summons validators:', function() {
@@ -18,7 +17,7 @@
         postcodes: ['CH1', 'CH2']
       };
 
-      validatorResult = validate(mockRequest, additionalSummonsVal(50));
+      validatorResult = additionalSummonsVal(mockRequest, 50);
 
       expect(validatorResult).to.be.undefined;
     });
@@ -29,7 +28,7 @@
         postcodes: 'CH1'
       };
 
-      validatorResult = validate(mockRequest, additionalSummonsVal(50));
+      validatorResult = additionalSummonsVal(mockRequest, 50);
 
       expect(validatorResult).to.be.undefined;
     });
@@ -39,7 +38,7 @@
         citizensToSummon: 10
       };
 
-      validatorResult = validate(mockRequest, additionalSummonsVal(50));
+      validatorResult = additionalSummonsVal(mockRequest, 50);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('postcodes');
@@ -57,7 +56,7 @@
         postcodes: 'CH1'
       };
 
-      validatorResult = validate(mockRequest, additionalSummonsVal(50));
+      validatorResult = additionalSummonsVal(mockRequest, 50);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('citizensToSummon');
@@ -79,7 +78,7 @@
         postcodes: 'CH1'
       };
 
-      validatorResult = validate(mockRequest, additionalSummonsVal(50));
+      validatorResult = additionalSummonsVal(mockRequest, 50);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('citizensToSummon');
@@ -101,7 +100,7 @@
         postcodes: 'CH1'
       };
 
-      validatorResult = validate(mockRequest, additionalSummonsVal(50));
+      validatorResult = additionalSummonsVal(mockRequest, 50);
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult).to.have.ownPropertyDescriptor('citizensToSummon');

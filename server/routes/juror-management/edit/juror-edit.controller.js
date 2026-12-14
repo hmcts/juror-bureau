@@ -11,11 +11,11 @@
   const { deferralDateAndReason: changeDeferralValidator, deferralDateAndPool: deferralPoolValidator } = require('../../../config/validation/deferral-mod');
   const { record: jurorRecordObject, editDetails: editJurorDetailsObject } = require('../../../objects/juror-record');
   const { overviewDetails: overviewDetailsValidator, extraSupport: extraSupportValidator, thirdParty: thirdPartyValidator } = require('../../../config/validation/edit-juror-details-mod');
-  const paperReplyValidator = require('../../../config/validation/paper-reply');
+  const paperReplyValidator = require('../../../config/validation/joi-validators/paper-reply');
   const { systemCodesDAO } = require('../../../objects/administration');
   const { changeName: fixNameObj, disqualifyAgeDAO } = require('../../../objects/juror-record');
   const { fetchCourts } = require('../../../objects/request-pool');
-  const { reassignBeforeProcess } = require('../../../config/validation/reassign-before-process');
+  const { reassignBeforeProcess } = require('../../../config/validation/joi-validators/reassign-before-process');
   const { courtLocationsFromPostcodeObj } = require('../../../objects/court-location');
   const { resolveCatchmentResponse } = require('../../summons-management/summons-management.controller');
   const courtNameOrLocationValidator = require('../../../config/validation/request-pool').courtNameOrLocation;
@@ -969,7 +969,7 @@
   module.exports.postEditDetailsAddress = (app) => {
     return (req, res) => {
       const { jurorNumber } = req.params;
-      let validatorResult = validate(req.body, paperReplyValidator.jurorAddress());
+      let validatorResult = paperReplyValidator.jurorAddress(req.body);
 
       let formErrorUrl = app.namedRoutes.build('juror-record.details-edit-address.get', {
         jurorNumber: req.params['jurorNumber'],
@@ -1106,8 +1106,8 @@
         req.session[`editJurorDetails-${jurorNumber}`].commonDetails.lastName = req.body.lastName;
       }
 
-      const validator = require('../../../config/validation/paper-reply').jurorName
-        , validatorResult = validate(req.body, validator());
+      const validator = require('../../../config/validation/joi-validators/paper-reply').jurorName
+        , validatorResult = validator(req.body);
 
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
@@ -1208,7 +1208,7 @@
   module.exports.postReassignCatchmentSelectCourt = (app) => {
     return async (req, res) => {
       const { jurorNumber } = req.params;
-      let validatorResult = validate(req.body, reassignBeforeProcess());
+      let validatorResult = reassignBeforeProcess(req.body);
 
       if (typeof validatorResult === 'undefined' && req.body.selectCourt === 'differentCourt') {
         validatorResult = validate(req.body, courtNameOrLocationValidator());
