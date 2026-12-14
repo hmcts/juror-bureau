@@ -1,11 +1,8 @@
 'use strict';
 
+const Joi = require('joi');
 const moment = require('moment');
-const { Joi, errorMessage, validate } = require('./joi-components');
-
-const invalidDate = (helpers, message) => helpers.error('any.custom', {
-  validationMessage: errorMessage(message),
-});
+const { validateJoiSchema } = require('./index');
 
 const parseDate = (value) => {
   const [day, month, year] = value.split('/').map(Number);
@@ -17,41 +14,46 @@ const parseDate = (value) => {
   return { date, validDayAndMonth };
 };
 
-const deferralDate = (minDate, maxDate, isManager) => Joi.string().required().custom((value, helpers) => {
-  if (/[^0-9/]+/.test(value)) {
-    return invalidDate(helpers, 'Dates must only include numbers and forward slashes');
-  }
+const deferralDate = (minDate, maxDate, isManager) => Joi.string()
+  .empty('')
+  .required()
+  .custom((value, helpers) => {
+    if (/[^0-9/]+/.test(value)) {
+      return helpers.message({ custom: 'Dates must only include numbers and forward slashes' });
+    }
 
-  const parsed = parseDate(value);
+    const parsed = parseDate(value);
 
-  if (!moment(parsed.date).isValid() || value.length > 10) {
-    return invalidDate(helpers, 'Enter a date to defer to in the correct format, for example, 31/01/2023');
-  }
+    if (!moment(parsed.date).isValid() || value.length > 10) {
+      return helpers.message({
+        custom: 'Enter a date to defer to in the correct format, for example, 31/01/2023',
+      });
+    }
 
-  if (!parsed.validDayAndMonth) {
-    return invalidDate(helpers, 'Enter a date in the correct format, for example, 31/01/2023');
-  }
+    if (!parsed.validDayAndMonth) {
+      return helpers.message({ custom: 'Enter a date in the correct format, for example, 31/01/2023' });
+    }
 
-  if (minDate && moment(parsed.date).isBefore(moment(minDate))) {
-    return invalidDate(helpers, 'Date cannot be earlier than original summons date');
-  }
+    if (minDate && moment(parsed.date).isBefore(moment(minDate))) {
+      return helpers.message({ custom: 'Date cannot be earlier than original summons date' });
+    }
 
-  if (!isManager && maxDate && moment(parsed.date).isAfter(moment(maxDate))) {
-    return invalidDate(helpers, 'Date cannot be more than 12 months after the original summons date');
-  }
+    if (!isManager && maxDate && moment(parsed.date).isAfter(moment(maxDate))) {
+      return helpers.message({ custom: 'Date cannot be more than 12 months after the original summons date' });
+    }
 
-  return value;
-});
+    return value;
+  });
 
 const validateRequiredFields = (body, fields) => {
   const schema = Joi.object(Object.fromEntries(
-    Object.keys(fields).map((field) => [field, Joi.string().required()]),
+    Object.entries(fields).map(([field, message]) => [
+      field,
+      Joi.string().empty('').required().messages({ 'any.required': message }),
+    ]),
   ));
-  const messages = Object.fromEntries(
-    Object.entries(fields).map(([field, message]) => [field, errorMessage(message)]),
-  );
 
-  return validate(body, schema, messages);
+  return validateJoiSchema(schema, body);
 };
 
 module.exports.reassignBeforeProcess = (body) => validateRequiredFields(body, {
@@ -67,14 +69,11 @@ module.exports.deferralDateAndReason = (body, minDate, maxDate, isManager = fals
   const dateMessage = 'Enter a date to defer this juror to';
   const reasonMessage = 'Select a reason for the deferral request';
   const schema = Joi.object({
-    deferralDate: deferralDate(minDate, maxDate, isManager),
-    deferralReason: Joi.string().required(),
+    deferralDate: deferralDate(minDate, maxDate, isManager).messages({ 'any.required': dateMessage }),
+    deferralReason: Joi.string().empty('').required().messages({ 'any.required': reasonMessage }),
   });
 
-  return validate(body, schema, {
-    deferralDate: errorMessage(dateMessage),
-    deferralReason: errorMessage(reasonMessage),
-  });
+  return validateJoiSchema(schema, body);
 };
 
 module.exports.deferralDateAndPool = (body) => validateRequiredFields(body, {

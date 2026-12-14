@@ -64,12 +64,8 @@
       expect(validatorResult.citizensToSummon).to.be.of.length(1);
       expect(validatorResult.citizensToSummon[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.citizensToSummon[0].summary).to.equal('Number of citizens to summon is missing');
-      expect(validatorResult.citizensToSummon[0]).to.have.ownPropertyDescriptor('fields');
-      expect(validatorResult.citizensToSummon[0].fields).to.be.of.length(1);
-      expect(validatorResult.citizensToSummon[0].fields[0]).to.equal('citizensToSummon');
       expect(validatorResult.citizensToSummon[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.citizensToSummon[0].details).to.be.of.length(1);
-      expect(validatorResult.citizensToSummon[0].details[0]).to.equal('Enter the number of citizens to summon');
+      expect(validatorResult.citizensToSummon[0].details).to.equal('Enter the number of citizens to summon');
     });
 
     it('should validate the additional summons form - invalid number of citizens to summon', function() {
@@ -86,12 +82,8 @@
       expect(validatorResult.citizensToSummon).to.be.of.length(1);
       expect(validatorResult.citizensToSummon[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.citizensToSummon[0].summary).to.equal('Number of citizens to summon is wrong');
-      expect(validatorResult.citizensToSummon[0]).to.have.ownPropertyDescriptor('fields');
-      expect(validatorResult.citizensToSummon[0].fields).to.be.of.length(1);
-      expect(validatorResult.citizensToSummon[0].fields[0]).to.equal('citizensToSummon');
       expect(validatorResult.citizensToSummon[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.citizensToSummon[0].details).to.be.of.length(1);
-      expect(validatorResult.citizensToSummon[0].details[0]).to.equal('Number of citizens to summon is wrong');
+      expect(validatorResult.citizensToSummon[0].details).to.equal('Number of citizens to summon is wrong');
     });
 
     it('should reject a number of citizens that exceeds the yield', function() {
@@ -108,12 +100,8 @@
       expect(validatorResult.citizensToSummon).to.be.of.length(1);
       expect(validatorResult.citizensToSummon[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.citizensToSummon[0].summary).to.equal('The number of citizens summoned is too high and exceeds the yield');
-      expect(validatorResult.citizensToSummon[0]).to.have.ownPropertyDescriptor('fields');
-      expect(validatorResult.citizensToSummon[0].fields).to.be.of.length(1);
-      expect(validatorResult.citizensToSummon[0].fields[0]).to.equal('citizensToSummon');
       expect(validatorResult.citizensToSummon[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.citizensToSummon[0].details).to.be.of.length(1);
-      expect(validatorResult.citizensToSummon[0].details[0]).to.equal('The number of citizens summoned is too high and exceeds the yield');
+      expect(validatorResult.citizensToSummon[0].details).to.equal('The number of citizens summoned is too high and exceeds the yield');
     });
 
   });

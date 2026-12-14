@@ -62,8 +62,7 @@
       expect(validatorResult.requestInfo[0]).to.have.ownPropertyDescriptor('summary');
       expect(validatorResult.requestInfo[0]).to.have.ownPropertyDescriptor('details');
       expect(validatorResult.requestInfo[0].summary).to.equal('Select what information you need from the juror');
-      expect(validatorResult.requestInfo[0].details).to.be.of.length(1);
-      expect(validatorResult.requestInfo[0].details[0]).to.equal('Select what information you need from the juror');
+      expect(validatorResult.requestInfo[0].details).to.equal('Select what information you need from the juror');
     });
 
   });

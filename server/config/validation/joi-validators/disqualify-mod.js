@@ -1,13 +1,16 @@
 'use strict';
 
-const { Joi, validate } = require('./joi-components');
+const Joi = require('joi');
+const { validateJoiSchema } = require('./index');
 
 module.exports = function (body) {
+  const message = 'Select the reason why you\'re disqualifying this juror';
   const schema = Joi.object({
-    disqualifyReason: Joi.string().required(),
+    disqualifyReason: Joi.string()
+      .empty('')
+      .required()
+      .messages({ 'any.required': message }),
   });
 
-  return validate(body, schema, {
-    disqualifyReason: { details: 'Select the reason why you\'re disqualifying this juror' },
-  });
+  return validateJoiSchema(schema, body);
 };

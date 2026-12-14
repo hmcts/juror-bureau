@@ -124,20 +124,20 @@
         ['012345678', 'UK telephone number must contain 10 to 13 digits'],
         [
           '01234abcde',
-          ['Telephone number cannot contain letters or special characters apart from hyphens, dashes, brackets or a plus sign.'],
+          'Telephone number cannot contain letters or special characters apart from hyphens, dashes, brackets or a plus sign.',
         ],
       ].forEach(function([primaryPhone, message]) {
         it(`rejects the invalid phone number ${primaryPhone}`, function() {
           const result = validator.jurorDetails({ ...validDetails, primaryPhone });
 
-          expectError(result, 'primaryPhone', Array.isArray(message) ? message : [message]);
+          expectError(result, 'primaryPhone', message);
         });
       });
 
       it('rejects an invalid email address', function() {
         const result = validator.jurorDetails({ ...validDetails, emailAddress: 'not-an-email' });
 
-        expectError(result, 'emailAddress', ['Enter a valid email address']);
+        expectError(result, 'emailAddress', 'Enter a valid email address');
       });
 
       it('requires a date of birth in the past and no more than 125 years ago', function() {
@@ -190,7 +190,7 @@
         it(`rejects an invalid ${field}`, function() {
           const result = validator.submitPaperDateOfBirth({ ...validDate, [field]: value });
 
-          expectError(result, 'dateOfBirth', [message]);
+          expectError(result, 'dateOfBirth', message);
         });
       });
 
@@ -222,7 +222,7 @@
         });
 
         expect(result.dateOfBirth[0].summary).to.equal('Date of birth cannot be in the future');
-        expect(result.dateOfBirth[0].details).to.deep.equal(['Enter a date of birth that\'s in the past']);
+        expect(result.dateOfBirth[0].details).to.equal('Enter a date of birth that\'s in the past');
       });
     });
 
@@ -261,8 +261,8 @@
           thirdPartyEmailAddress: 'not-an-email',
         });
 
-        expectError(result, 'thirdPartyMainPhone', ['Enter a UK telephone number']);
-        expectError(result, 'thirdPartyEmailAddress', ['Enter a valid third party email address']);
+        expectError(result, 'thirdPartyMainPhone', 'Enter a UK telephone number');
+        expectError(result, 'thirdPartyEmailAddress', 'Enter a valid third party email address');
       });
     });
 

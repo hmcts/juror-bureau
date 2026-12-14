@@ -1,14 +1,16 @@
 'use strict';
 
-const { Joi, validate } = require('./joi-components');
+const Joi = require('joi');
+const { validateJoiSchema } = require('./index');
 
 module.exports = function (body) {
   const message = 'Confirm that the reply can be marked as \'responded\'';
   const schema = Joi.object({
-    responded: Joi.string().required(),
+    responded: Joi.string()
+      .empty('')
+      .required()
+      .messages({ 'any.required': message }),
   });
 
-  return validate(body, schema, {
-    responded: { details: message },
-  });
+  return validateJoiSchema(schema, body);
 };

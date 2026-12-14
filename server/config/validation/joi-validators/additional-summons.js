@@ -1,48 +1,46 @@
 'use strict';
 
-const { Joi, errorMessage, validate } = require('./joi-components');
+const Joi = require('joi');
+const { validateJoiSchema } = require('./index');
 
 module.exports = function (body, total) {
-  const citizensField = ['citizensToSummon'];
-  const missingCitizens = errorMessage(
-    'Number of citizens to summon is missing',
-    ['Enter the number of citizens to summon'],
-    { fields: citizensField },
-  );
-  const invalidCitizens = errorMessage(
-    'Number of citizens to summon is wrong',
-    ['Number of citizens to summon is wrong'],
-    { fields: citizensField },
-  );
-  const exceedsYield = errorMessage(
-    'The number of citizens summoned is too high and exceeds the yield',
-    ['The number of citizens summoned is too high and exceeds the yield'],
-    { fields: citizensField },
-  );
-  const postcodeMissing = errorMessage(
-    'Postcodes to summon from is missing',
-    'Select at least one postcode to summon from',
-  );
+  const missingCitizens = 'Enter the number of citizens to summon';
+  const invalidCitizens = 'Number of citizens to summon is wrong';
+  const exceedsYield = 'The number of citizens summoned is too high and exceeds the yield';
+  const postcodeMissing = 'Select at least one postcode to summon from';
   const schema = Joi.object({
-    citizensToSummon: Joi.number().min(0).max(total).required(),
+    citizensToSummon: Joi.number()
+      .empty('')
+      .min(0)
+      .max(total)
+      .required()
+      .messages({
+        'any.required': missingCitizens,
+        'number.base': invalidCitizens,
+        'number.min': invalidCitizens,
+        'number.max': exceedsYield,
+      }),
     postcodes: Joi.alternatives().try(
-      Joi.string().required(),
+      Joi.string().empty('').required(),
       Joi.array().items(Joi.string()).min(1).required(),
-    ).required(),
+    ).required().messages({
+      'any.required': postcodeMissing,
+      'alternatives.types': postcodeMissing,
+      'array.min': postcodeMissing,
+    }),
   });
 
-  return validate(body, schema, {
-    citizensToSummon: (detail) => {
-      if (detail.type === 'any.required' || detail.context.value === '') {
-        return missingCitizens;
+  return validateJoiSchema(schema, body, {
+    errorMessageSummary: (key, errors) => {
+      if (key === 'citizensToSummon' && errors[0].details === missingCitizens) {
+        return 'Number of citizens to summon is missing';
       }
 
-      if (detail.type === 'number.max') {
-        return exceedsYield;
+      if (key === 'postcodes') {
+        return 'Postcodes to summon from is missing';
       }
 
-      return invalidCitizens;
+      return errors[0].details;
     },
-    postcodes: postcodeMissing,
   });
 };

@@ -1,8 +1,9 @@
 'use strict';
 
+const Joi = require('joi');
 const moment = require('moment');
 const { stripPrefixes, constants } = require('../../../lib/mod-utils');
-const { Joi, errorMessage, validate } = require('./joi-components');
+const { validateJoiSchema } = require('./index');
 
 const phoneRegex = /^[01247(+][0-9\s-()]{9,19}$/;
 const areaCodeRegex = /^0[127]{1}$/;
@@ -19,14 +20,19 @@ const phoneMessages = {
     + 'hyphens, dashes, brackets or a plus sign.',
 };
 
-const customError = (helpers, validationMessage, validationKey) => helpers.error('any.custom', {
-  validationKey,
-  validationMessage,
-});
-
-const optionalText = (maximum) => Joi.string().allow('').max(maximum).optional();
+const optionalText = (maximum, message) => Joi.string()
+  .allow('')
+  .max(maximum)
+  .optional()
+  .messages({ 'string.max': message });
 
 const nameField = (field, allowEmpty = false) => {
+  const labels = {
+    firstName: 'first name',
+    lastName: 'last name',
+    title: 'title',
+  };
+  const label = labels[field];
   let schema = Joi.string();
 
   if (allowEmpty) {
@@ -34,23 +40,16 @@ const nameField = (field, allowEmpty = false) => {
   }
 
   return schema.custom((value, helpers) => {
-    const labels = {
-      firstName: 'first name',
-      lastName: 'last name',
-      title: 'title',
-    };
-    const label = labels[field];
-
     if (!/^$|^[^|"]+$/.test(value)) {
-      return customError(helpers, errorMessage(`Please check the ${label}`));
+      return helpers.message({ custom: `Please check the ${label}` });
     }
 
     if (/^\s/.test(value)) {
-      return customError(helpers, errorMessage(`There is a leading space before the ${label}, remove before saving`));
+      return helpers.message({ custom: `There is a leading space before the ${label}, remove before saving` });
     }
 
     if (/\s$/.test(value)) {
-      return customError(helpers, errorMessage(`There is a trailing space after the ${label}, remove before saving`));
+      return helpers.message({ custom: `There is a trailing space after the ${label}, remove before saving` });
     }
 
     return value;
@@ -79,13 +78,7 @@ const phoneNumber = (field) => Joi.string().allow('').custom((value, helpers) =>
     message = phoneMessages[field];
   }
 
-  if (message) {
-    return customError(helpers, errorMessage(message, [message], {
-      fields: message === phoneMessages[field] ? [field] : [],
-    }));
-  }
-
-  return value;
+  return message ? helpers.message({ custom: message }) : value;
 });
 
 const emailAddress = (field) => Joi.string().allow('').custom((value, helpers) => {
@@ -97,7 +90,7 @@ const emailAddress = (field) => Joi.string().allow('').custom((value, helpers) =
     ? 'Enter a valid third party email address'
     : 'Enter a valid email address';
 
-  return customError(helpers, errorMessage(message, [message], { fields: [field] }));
+  return helpers.message({ custom: message });
 });
 
 const parseDate = (value) => {
@@ -116,137 +109,137 @@ const dateOfBirth = () => Joi.string().allow('').custom((value, helpers) => {
   }
 
   if (/[^0-9/]+/.test(value)) {
-    return customError(helpers, errorMessage('Dates must only include numbers and forward slashes'));
+    return helpers.message({ custom: 'Dates must only include numbers and forward slashes' });
   }
 
   const parsed = parseDate(value);
 
   if (!moment(parsed.date).isValid() || value.length > 10 || !parsed.validDayAndMonth) {
-    return customError(helpers, errorMessage('Enter a date in the correct format, for example, 31/01/2023'));
+    return helpers.message({ custom: 'Enter a date in the correct format, for example, 31/01/2023' });
   }
 
   if (!moment(parsed.date).isBefore(moment(), 'day')) {
-    return customError(helpers, errorMessage('Date of birth must be in the past'));
+    return helpers.message({ custom: 'Date of birth must be in the past' });
   }
 
   if (moment(parsed.date).isBefore(moment().subtract(125, 'years'), 'day')) {
-    return customError(helpers, errorMessage('Date of birth cannot be more than 125 years ago'));
+    return helpers.message({ custom: 'Date of birth cannot be more than 125 years ago' });
   }
 
   return value;
 });
 
-const validateSchema = (body, schema, messages) => validate(body, Joi.object(schema), messages);
-
 module.exports.jurorName = function (body) {
-  return validateSchema(body, {
-    title: nameField('title', true).max(10),
-    firstName: nameField('firstName').max(20).required(),
-    lastName: nameField('lastName').max(25).required(),
-  }, {
-    title: errorMessage('Please check the title'),
-    firstName: {
-      'any.required': errorMessage('Please provide the first name'),
-      'string.empty': errorMessage('Please provide the first name'),
-      default: errorMessage('Please check the first name'),
-    },
-    lastName: {
-      'any.required': errorMessage('Please provide the last name'),
-      'string.empty': errorMessage('Please provide the last name'),
-      default: errorMessage('Please check the last name'),
-    },
+  const schema = Joi.object({
+    title: nameField('title', true)
+      .max(10)
+      .messages({ 'string.max': 'Please check the title' }),
+    firstName: nameField('firstName')
+      .empty('')
+      .max(20)
+      .required()
+      .messages({
+        'any.required': 'Please provide the first name',
+        'string.max': 'Please check the first name',
+      }),
+    lastName: nameField('lastName')
+      .empty('')
+      .max(25)
+      .required()
+      .messages({
+        'any.required': 'Please provide the last name',
+        'string.max': 'Please check the last name',
+      }),
   });
+
+  return validateJoiSchema(schema, body);
 };
 
 module.exports.jurorAddress = function (body) {
   const invalidCharacters = /^[^|"]+$/;
-  const requiredFields = {
-    address1: errorMessage('Please provide the first line of the address'),
-    address4: errorMessage('Please provide the Town or City'),
-    postcode: errorMessage('Please provide the postcode'),
-  };
-  const messages = {
-    address1: {
-      'any.required': requiredFields.address1,
-      'string.empty': requiredFields.address1,
-      default: errorMessage('Please check the first line of the address'),
-    },
-    address2: errorMessage('Please check the second line of the address'),
-    address3: errorMessage('Please check the third line of the address'),
-    address4: {
-      'any.required': requiredFields.address4,
-      'string.empty': requiredFields.address4,
-      default: errorMessage('Please check the Town or City'),
-    },
-    address5: errorMessage('Please check the county'),
-    postcode: {
-      'any.required': requiredFields.postcode,
-      'string.empty': requiredFields.postcode,
-      default: errorMessage('Please check the postcode'),
-    },
-  };
+  const schema = Joi.object({
+    address1: Joi.string()
+      .empty('')
+      .max(35)
+      .pattern(invalidCharacters)
+      .required()
+      .messages({
+        'any.required': 'Please provide the first line of the address',
+        'string.max': 'Please check the first line of the address',
+        'string.pattern.base': 'Please check the first line of the address',
+      }),
+    address2: optionalText(35, 'Please check the second line of the address')
+      .pattern(invalidCharacters)
+      .messages({ 'string.pattern.base': 'Please check the second line of the address' }),
+    address3: optionalText(35, 'Please check the third line of the address')
+      .pattern(invalidCharacters)
+      .messages({ 'string.pattern.base': 'Please check the third line of the address' }),
+    address4: Joi.string()
+      .empty('')
+      .max(35)
+      .pattern(invalidCharacters)
+      .required()
+      .messages({
+        'any.required': 'Please provide the Town or City',
+        'string.max': 'Please check the Town or City',
+        'string.pattern.base': 'Please check the Town or City',
+      }),
+    address5: optionalText(35, 'Please check the county')
+      .pattern(invalidCharacters)
+      .messages({ 'string.pattern.base': 'Please check the county' }),
+    postcode: Joi.string()
+      .empty('')
+      .max(8)
+      .pattern(constants.POSTCODE_REGEX)
+      .required()
+      .messages({
+        'any.required': 'Please provide the postcode',
+        'string.max': 'Please check the postcode',
+        'string.pattern.base': 'Please check the postcode',
+      }),
+  });
 
-  return validateSchema(body, {
-    address1: Joi.string().max(35).pattern(invalidCharacters).required(),
-    address2: optionalText(35).pattern(invalidCharacters),
-    address3: optionalText(35).pattern(invalidCharacters),
-    address4: Joi.string().max(35).pattern(invalidCharacters).required(),
-    address5: optionalText(35).pattern(invalidCharacters),
-    postcode: Joi.string().max(8).pattern(constants.POSTCODE_REGEX).required(),
-  }, messages);
+  return validateJoiSchema(schema, body);
 };
 
 module.exports.jurorDetails = function (body) {
   const relationshipMessage = 'The character limit for the \'Relationship\' field has been exceeded. '
     + 'Please reduce your input to complete the juror service response.';
-
-  return validateSchema(body, {
+  const schema = Joi.object({
     primaryPhone: phoneNumber('primaryPhone'),
     secondaryPhone: phoneNumber('secondaryPhone'),
     emailAddress: emailAddress('emailAddress'),
     dateOfBirth: dateOfBirth(),
-    relationship: optionalText(50),
-    otherDetails: optionalText(2000),
-  }, {
-    primaryPhone: errorMessage('Please check the primary phone number'),
-    secondaryPhone: errorMessage('Please check the secondary phone number'),
-    emailAddress: errorMessage('Enter a valid email address'),
-    dateOfBirth: errorMessage('Please check the date of birth'),
-    relationship: errorMessage(relationshipMessage),
-    otherDetails: errorMessage('Third party details must be 2000 characters or less'),
+    relationship: optionalText(50, relationshipMessage),
+    otherDetails: optionalText(2000, 'Third party details must be 2000 characters or less'),
   });
+
+  return validateJoiSchema(schema, body);
 };
 
 module.exports.thirdParty = function (body) {
-  return validateSchema(body, {
-    relationship: optionalText(50),
-    thirdPartyFName: optionalText(50),
-    thirdPartyLName: optionalText(50),
+  const schema = Joi.object({
+    relationship: optionalText(50, 'Please check the third party relationship'),
+    thirdPartyFName: optionalText(50, 'Please check the third party first name'),
+    thirdPartyLName: optionalText(50, 'Please check the third party last name'),
     thirdPartyMainPhone: phoneNumber('thirdPartyMainPhone'),
     thirdPartyOtherPhone: phoneNumber('thirdPartyOtherPhone'),
     thirdPartyEmailAddress: emailAddress('thirdPartyEmailAddress'),
-    otherDetails: optionalText(1000),
-  }, {
-    relationship: errorMessage('Please check the third party relationship'),
-    thirdPartyFName: errorMessage('Please check the third party first name'),
-    thirdPartyLName: errorMessage('Please check the third party last name'),
-    thirdPartyMainPhone: errorMessage('Please check the third party main phone'),
-    thirdPartyOtherPhone: errorMessage('Please check the third party other phone'),
-    thirdPartyEmailAddress: errorMessage('Enter a valid third party email address'),
-    otherDetails: errorMessage('Please check the third party other reason'),
+    otherDetails: optionalText(1000, 'Please check the third party other reason'),
   });
+
+  return validateJoiSchema(schema, body);
 };
 
 const lengthValidator = (body, fields, maximum, suffix) => {
-  const schema = {};
-  const messages = {};
+  const schema = Joi.object(Object.fromEntries(
+    Object.entries(fields).map(([field, label]) => [
+      field,
+      optionalText(maximum, `${label} ${suffix}`),
+    ]),
+  ));
 
-  Object.entries(fields).forEach(([field, label]) => {
-    schema[field] = optionalText(maximum);
-    messages[field] = errorMessage(`${label} ${suffix}`);
-  });
-
-  return validateSchema(body, schema, messages);
+  return validateJoiSchema(schema, body);
 };
 
 module.exports.eligibility = (body) => lengthValidator(body, {
@@ -267,84 +260,76 @@ module.exports.cjsEmployment = (body) => lengthValidator(body, {
   cjsSystemOtherDetails: 'Other details',
 }, 2000, 'must be 2000 characters or less');
 
-module.exports.reasonableAdjustments = (body) => validateSchema(body, {
-  assistanceTypeDetails: optionalText(2000),
-}, {
-  assistanceTypeDetails: errorMessage('Help details must be 2000 characters or less'),
-});
+module.exports.reasonableAdjustments = (body) => validateJoiSchema(Joi.object({
+  assistanceTypeDetails: optionalText(2000, 'Help details must be 2000 characters or less'),
+}), body);
 
 module.exports.submitPaperDateOfBirth = function (body) {
-  const schema = Joi.object().custom((value, helpers) => {
-    const dayValid = value.dateOfBirthDay !== undefined
-      && value.dateOfBirthDay !== ''
-      && Number(value.dateOfBirthDay) >= 1
-      && Number(value.dateOfBirthDay) <= 31;
-    const monthValid = value.dateOfBirthMonth !== undefined
-      && value.dateOfBirthMonth !== ''
-      && Number(value.dateOfBirthMonth) >= 1
-      && Number(value.dateOfBirthMonth) <= 12;
-    const yearValid = value.dateOfBirthYear !== undefined && value.dateOfBirthYear.length === 4;
-    const details = [];
-    let summary;
-    let summaryLink;
+  const schema = Joi.object({
+    dateOfBirth: Joi.any().custom((value, helpers) => {
+      const attributes = helpers.state.ancestors[0];
+      const dayValid = attributes.dateOfBirthDay !== undefined
+        && attributes.dateOfBirthDay !== ''
+        && Number(attributes.dateOfBirthDay) >= 1
+        && Number(attributes.dateOfBirthDay) <= 31;
+      const monthValid = attributes.dateOfBirthMonth !== undefined
+        && attributes.dateOfBirthMonth !== ''
+        && Number(attributes.dateOfBirthMonth) >= 1
+        && Number(attributes.dateOfBirthMonth) <= 12;
+      const yearValid = attributes.dateOfBirthYear !== undefined && attributes.dateOfBirthYear.length === 4;
+      let message;
 
-    if (!dayValid) {
-      details.push('Date of birth must include a valid day');
-    }
+      if (!dayValid && !monthValid) {
+        message = 'Date of birth must include a valid day and month';
+      } else if (!dayValid && !yearValid) {
+        message = 'Date of birth must include a valid day and year';
+      } else if (!monthValid && !yearValid) {
+        message = 'Date of birth must include a valid month and year';
+      } else if (!dayValid) {
+        message = 'Date of birth must include a valid day';
+      } else if (!monthValid) {
+        message = 'Date of birth must include a valid month';
+      } else if (!yearValid) {
+        message = 'Date of birth must include a valid year';
+      }
 
-    if (!monthValid) {
-      details.push('Date of birth must include a valid month');
-    }
+      const submittedDate = moment(
+        `${attributes.dateOfBirthYear}-${attributes.dateOfBirthMonth}-${attributes.dateOfBirthDay}`,
+        'YYYY-MM-DD',
+      );
 
-    if (!yearValid) {
-      details.push('Date of birth must include a valid year');
-    }
+      if (submittedDate.isAfter(moment(), 'day')) {
+        return helpers.message({ custom: 'Enter a date of birth that\'s in the past' });
+      }
 
-    if (!dayValid && !monthValid) {
-      summary = 'Date of birth must include a valid day and month';
-      summaryLink = 'dateOfBirthDay';
-      details.push(summary);
-    } else if (!dayValid && !yearValid) {
-      summary = 'Date of birth must include a valid day and year';
-      summaryLink = 'dateOfBirthDay';
-      details.push(summary);
-    } else if (!monthValid && !yearValid) {
-      summary = 'Date of birth must include a valid month and year';
-      summaryLink = 'dateOfBirthDayMonth';
-      details.push(summary);
-    } else if (!dayValid) {
-      summary = 'Date of birth must include a valid day';
-      summaryLink = 'dateOfBirthDay';
-    } else if (!monthValid) {
-      summary = 'Date of birth must include a valid month';
-      summaryLink = 'dateOfBirthMonth';
-    } else if (!yearValid) {
-      summary = 'Date of birth must include a valid year';
-      summaryLink = 'dateOfBirthYear';
-    }
-
-    const submittedDate = moment(
-      `${value.dateOfBirthYear}-${value.dateOfBirthMonth}-${value.dateOfBirthDay}`,
-      'YYYY-MM-DD',
-    );
-
-    if (submittedDate.isAfter(moment(), 'day')) {
-      return customError(helpers, errorMessage(
-        'Date of birth cannot be in the future',
-        ['Enter a date of birth that\'s in the past'],
-        { fields: ['dateOfBirth'], summaryLink: summaryLink || '' },
-      ), 'dateOfBirth');
-    }
-
-    if (summary) {
-      return customError(helpers, errorMessage(summary, details, {
-        fields: [],
-        summaryLink,
-      }), 'dateOfBirth');
-    }
-
-    return value;
+      return message ? helpers.message({ custom: message }) : value;
+    }),
   });
 
-  return validate(body, schema);
+  return validateJoiSchema(schema, body, {
+    errorMessageSummary: (key, errors) => errors[0].details === 'Enter a date of birth that\'s in the past'
+      ? 'Date of birth cannot be in the future'
+      : errors[0].details,
+    summaryLinks: (key, errors) => {
+      const message = errors[0].details;
+
+      if (message.includes('day and month') || message.includes('day and year')) {
+        return 'dateOfBirthDay';
+      }
+      if (message.includes('month and year')) {
+        return 'dateOfBirthDayMonth';
+      }
+      if (message.includes('day')) {
+        return 'dateOfBirthDay';
+      }
+      if (message.includes('month')) {
+        return 'dateOfBirthMonth';
+      }
+      if (message.includes('year')) {
+        return 'dateOfBirthYear';
+      }
+
+      return undefined;
+    },
+  });
 };
