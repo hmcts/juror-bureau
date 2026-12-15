@@ -805,3 +805,9 @@ dt.govuk-summary-list-mod {
   border-left-color: govuk-colour('blue');
   background-color: #eaf4f9;
 }
+.mod-inline-summary-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  white-space: nowrap;
+}

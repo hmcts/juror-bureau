@@ -48,7 +48,16 @@
               <span class="govuk-caption-m">{{ displayStatuses[user.status] }}</span>
             </dd>
             <dd class="govuk-summary-list__actions">
-              <a class="govuk-link" href="#" data-remove-la-user>Remove<span class="govuk-visually-hidden"> user</span></a>
+              <ul class="govuk-summary-list__actions-list mod-inline-summary-actions">
+                {% if user.status == 'PENDING_ACCEPTANCE' %}
+                  <li class="govuk-summary-list__actions-list-item">
+                    <a class="govuk-link" href="#">Resend invitation<span class="govuk-visually-hidden"> for {{ user.email }}</span></a>
+                  </li>
+                {% endif %}
+                <li class="govuk-summary-list__actions-list-item">
+                  <a class="govuk-link" href="#" data-remove-la-user>Remove<span class="govuk-visually-hidden"> user</span></a>
+                </li>
+              </ul>
             </dd>
           </div>
         {% endfor %}
