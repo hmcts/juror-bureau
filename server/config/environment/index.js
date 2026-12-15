@@ -1,7 +1,5 @@
-/* eslint-disable strict */
 const path = require('path');
 const _ = require('lodash');
-const winston = require('winston');
 const fs = require('fs');
 const environmentFileName = (process.env.NODE_ENV || 'development');
 
@@ -54,11 +52,13 @@ const all = {
     callbackUrl: process.env.CALLBACK_URL || 'http://localhost:3000/auth/internal/callback',
     logoutRedirect: process.env.LOGOUT_REDIRECT || 'http://localhost:3000',
   },
-  
+
   //rate limiting - defaults to 1 mil requests per minute
   rateLimit: {
-    time: process.env.RATE_LIMIT_TIME ? Number(process.env.RATE_LIMIT_TIME) : (1 * 60 * 1000), // time window in milliseconds
-    max: process.env.RATE_LIMIT_MAX ? Number(process.env.RATE_LIMIT_MAX) : 1000000, // max number of requests per time (in ms above)
+    // time window in milliseconds
+    time: process.env.RATE_LIMIT_TIME ? Number(process.env.RATE_LIMIT_TIME) : (1 * 60 * 1000),
+    // max number of requests per time (in ms above)
+    max: process.env.RATE_LIMIT_MAX ? Number(process.env.RATE_LIMIT_MAX) : 1000000,
     message: 'Too many requests, please try again later. Thank you.',
   },
 
@@ -67,7 +67,7 @@ const all = {
   },
 };
 
-module.exports = function() {
+module.exports = function () {
   // Export the config object based on the NODE_ENV
   // ==============================================
   merged = _.merge(
@@ -81,7 +81,8 @@ module.exports = function() {
     merged = _.merge(merged, require('./' + environmentFileName + '.js'));
   } catch (e) {
     // It isn't accessible
-    winston.error(e);
+    // eslint-disable-next-line no-console
+    console.error(e);
   }
 
   return merged;
