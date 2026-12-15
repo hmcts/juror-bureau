@@ -24,43 +24,19 @@
 
     app.get(
       '/electoral-register/local-authority/:laCode/add-users',
-      'electoral-register.local-authority.add-users.get',
+      'electoral-register.local-authority.confirm-user-edits.get',
       auth.verify,
       isBureauManager,
-      controller.getAddUsers(app)
+      controller.getConfirmUserEdits(app)
     );
 
     app.post(
       '/electoral-register/local-authority/:laCode/add-users',
-      'electoral-register.local-authority.add-users.post',
+      'electoral-register.local-authority.confirm-user-edits.post',
       auth.verify,
       isBureauManager,
-      controller.postAddUsers(app)
+      controller.postConfirmUserEdits(app)
     )
-
-    app.post(
-      '/electoral-register/local-authority/:laCode/remove-user-link',
-      'electoral-register.local-authority.remove-user-link.post',
-      auth.verify,
-      isBureauManager,
-      controller.postRemoveUserLink(app)
-    );
-
-    app.get(
-      '/electoral-register/local-authority/:laCode/remove-user',
-      'electoral-register.local-authority.remove-user.get',
-      auth.verify,
-      isBureauManager,
-      controller.getRemoveUser(app)
-    );
-
-    app.post(
-      '/electoral-register/local-authority/:laCode/remove-user',
-      'electoral-register.local-authority.remove-user.post',
-      auth.verify,
-      isBureauManager,
-      controller.postRemoveUser(app)
-    );
   };
 
 })();

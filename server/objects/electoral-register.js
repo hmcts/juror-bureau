@@ -114,18 +114,12 @@
       return {
         uri: this.resource.replace('{laCode}', laCode),
         body: replaceAllObjKeys(body, _.snakeCase),
-        headers: {
-          'Content-Type': 'application/json',
-        },
       }
     },
     delete: function(laCode, body) {
       return {
         uri: this.resource.replace('{laCode}', laCode),
         body: replaceAllObjKeys(body, _.snakeCase),
-        headers: {
-          'Content-Type': 'application/json',
-        },
       }
     }
   });

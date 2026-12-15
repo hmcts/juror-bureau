@@ -20,18 +20,33 @@
       <span class="govuk-caption-l">{{ localAuthorityInfo.localAuthorityName }}</span>
       <h1 class="govuk-heading-l govuk-!-margin-bottom-6">Check your changes</h1>
 
-      <h2 class="govuk-heading-m govuk-!-margin-bottom-6">{{ emails | length }} invitation{{ "s" if emails | length > 1 else "" }} to send</h2>
-      <ul class="govuk-list govuk-list--bullet">
-        {% for email in emails %}
-          <li>{{ email }}</li>
-        {% endfor %}
-      </ul>
-      <p class="govuk-body">Each new user will receive an email with a link to sign up for portal access to {{ localAuthorityInfo.localAuthorityName }}.</p>
+      {% if addEmails | length > 0 %}
+        <h2 class="govuk-heading-m govuk-!-margin-bottom-6">{{ addEmails | length }} invitation{{ "s" if addEmails | length > 1 else "" }} to send</h2>
+        <ul class="govuk-list govuk-list--bullet">
+          {% for email in addEmails %}
+            <li>{{ email }}</li>
+          {% endfor %}
+        </ul>
+        <p class="govuk-body">Each new user will receive an email with a link to sign up for portal access to {{ localAuthorityInfo.localAuthorityName }}.</p>
+      {% endif %}
+
+      {% if removeEmails | length > 0 %}
+        <h2 class="govuk-heading-m govuk-!-margin-bottom-6">{{ removeEmails | length }} user{{ "s" if removeEmails | length > 1 else "" }} to remove</h2>
+        <ul class="govuk-list govuk-list--bullet">
+          {% for email in removeEmails %}
+            <li>{{ email }}</li>
+          {% endfor %}
+        </ul>
+        <p class="govuk-body">These users will lose access to {{ localAuthorityInfo.localAuthorityName }} when you save. Any outstanding invitations will be cancelled.</p>
+      {% endif %}
 
       <form action="{{ postUrl }}" method="post" id="addLaUsersForm">
       
-        {% for email in emails %}
-          <input type="hidden" name="emails" value="{{ email }}">
+        {% for email in addEmails %}
+          <input type="hidden" name="addEmails" value="{{ email }}">
+        {% endfor %}
+        {% for email in removeEmails %}
+          <input type="hidden" name="removeEmails" value="{{ email }}">
         {% endfor %}
 
         <div class="govuk-button-group">
@@ -45,7 +60,6 @@
 
         {{ csrfProtection(csrftoken) }}
       </form>
-
     </div>
   </div>
 

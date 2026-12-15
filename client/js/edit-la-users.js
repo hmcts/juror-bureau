@@ -19,6 +19,28 @@
   const emailFormGroup = emailInput.closest('.govuk-form-group');
   const emailDescribedBy = emailInput.getAttribute('aria-describedby') || '';
 
+  laUserSummaryList.addEventListener('click', (event) => {
+    const removeLink = event.target.closest('[data-remove-la-user]');
+
+    if (!removeLink) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const summaryRow = removeLink.closest('.govuk-summary-list__row');
+    const email = summaryRow.querySelector('[data-la-user-email]').textContent.trim();
+    const hiddenInput = document.createElement('input');
+
+    hiddenInput.type = 'hidden';
+    hiddenInput.name = 'removeEmails';
+    hiddenInput.value = email;
+
+    submitLaUsersForm.append(hiddenInput);
+    summaryRow.remove();
+    emailInput.focus();
+  });
+
   addLaUserForm.addEventListener('submit', (event) => {
     event.preventDefault();
 
@@ -47,7 +69,7 @@
 
     const hiddenInput = document.createElement('input');
     hiddenInput.type = 'hidden';
-    hiddenInput.name = 'emails';
+    hiddenInput.name = 'addEmails';
     hiddenInput.value = email;
 
     const summaryRow = createSummaryRow(email, hiddenInput);
@@ -80,9 +102,9 @@
     const actions = document.createElement('dd');
     actions.className = 'govuk-summary-list__actions';
 
-    const removeButton = document.createElement('button');
+    const removeButton = document.createElement('a');
     removeButton.className = 'govuk-link';
-    removeButton.type = 'button';
+    removeButton.href = '#';
     removeButton.append('Remove');
 
     const visuallyHiddenText = document.createElement('span');
