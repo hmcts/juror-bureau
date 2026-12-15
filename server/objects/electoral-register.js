@@ -109,4 +109,27 @@
     }
   });
 
+  module.exports.editLaUsersDAO = new DAO('moj/er-administration/local-authorities/{laCode}/users', {
+    post: function(laCode, body) {
+      return {
+        uri: this.resource.replace('{laCode}', laCode),
+        body: replaceAllObjKeys(body, _.snakeCase),
+      }
+    },
+    delete: function(laCode) {
+      return {
+        uri: this.resource.replace('{laCode}', laCode),
+      }
+    }
+  });
+
+  module.exports.resendLaUserInvite = new DAO('moj/er-administration/local-authorities/{laCode}/resend-invitation', {
+    post: function(laCode, body) {
+      return {
+        uri: this.resource.replace('{laCode}', laCode),
+        body: replaceAllObjKeys(body, _.snakeCase),
+      }
+    }
+  });
+
 })();

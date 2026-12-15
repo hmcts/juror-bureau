@@ -1,0 +1,87 @@
+{% extends "layouts/default.njk" %}
+
+{% from "govuk/components/character-count/macro.njk" import govukCharacterCount %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "includes/csrf.njk" import csrfProtection %}
+
+{% set currentApp = "Electoral register management" %}
+
+{% block page_title %}{{ serviceName }} - Electoral register management - Local authority - edit users{% endblock %}
+{% block page_identifier %}Electoral register management - Local authority - edit users{% endblock %}
+
+{% if errors.items["notes"] %}
+  {% set notesError = {"text": errors.items['notes'][0].details} %}
+{% endif %}
+
+{% block content %}
+
+  {% include "includes/errors.njk" %} 
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ localAuthorityInfo.localAuthorityName }}</span>
+      <h1 class="govuk-heading-l govuk-!-margin-bottom-6">Change users with portal access</h1>
+
+      <p class="govuk-body">Add or remove users who can access the portal for this authority.</p>
+      <p class="govuk-body">New email addresses will receive a sign-up invitation when you save your changes. Removed users will lose access.</p>
+
+      <h2 class="govuk-heading-m">Users with access</h2>
+
+      <dl class="govuk-summary-list">
+        {% for user in localAuthorityInfo.users %}
+          <div class="govuk-summary-list__row">
+            <dd class="govuk-summary-list__value">
+              <span class="govuk-body govuk-!-font-weight-bold">{{ user.email }}</span>
+              <span class="govuk-caption-m">{{ user.status }}</span>
+            </dd>
+            <dd class="govuk-summary-list__actions">
+              <a class="govuk-link" href="#">Remove<span class="govuk-visually-hidden"> user</span></a>
+            </dd>
+          </div>
+        {% endfor %}
+      </dl>
+
+      <form action="{{ addEmailUrl }}" method="post" id="addLaUserForm">
+
+        {{ govukInput({
+          label: {
+            text: "Add a user",
+            classes: "govuk-label--m",
+            isPageHeading: true
+          },
+          hint: {
+            text: "Enter their email address."
+          },
+          id: "event-name",
+          name: "eventName"
+        }) }}
+
+        {{ govukButton({
+          text: "Add email address",
+          classes: "govuk-button--secondary",
+          type: "submit"
+        }) }}
+
+        {{ csrfProtection(csrftoken) }}
+      </form>
+
+      <form action="{{ postUrl }}" method="post" id="submitLaUsersForm">
+
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Continue",
+            type: "submit"
+          }) }}
+
+          <a class="govuk-link govuk-link--no-visited-state" href="{{ cancelUrl }}">Cancel</a>
+        </div>
+
+        {{ csrfProtection(csrftoken) }}
+      </form>
+
+    </div>
+  </div>
+
+{% endblock %}
