@@ -51,7 +51,13 @@
               <ul class="govuk-summary-list__actions-list mod-inline-summary-actions">
                 {% if user.status == 'PENDING_ACCEPTANCE' %}
                   <li class="govuk-summary-list__actions-list-item">
-                    <a class="govuk-link" href="#">Resend invitation<span class="govuk-visually-hidden"> for {{ user.email }}</span></a>
+                    <form action="{{ resendInvitationUrl }}" method="post">
+                      <input type="hidden" name="email" value="{{ user.email }}">
+                      <button class="govuk-link mod-link-button" type="submit">
+                        Resend invitation<span class="govuk-visually-hidden"> for {{ user.email }}</span>
+                      </button>
+                      {{ csrfProtection(csrftoken) }}
+                    </form>
                   </li>
                 {% endif %}
                 <li class="govuk-summary-list__actions-list-item">

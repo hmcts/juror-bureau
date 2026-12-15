@@ -132,7 +132,7 @@
     }
   });
 
-  module.exports.resendLaUserInvite = new DAO('moj/er-administration/local-authorities/{laCode}/resend-invitation', {
+  module.exports.resendLaUserInvite = new DAO('moj/er-administration/local-authorities/{laCode}/users/resend-invitation', {
     post: function(laCode, body) {
       return {
         uri: this.resource.replace('{laCode}', laCode),

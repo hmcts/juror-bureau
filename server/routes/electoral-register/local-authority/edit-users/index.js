@@ -5,13 +5,13 @@
   const auth = require('../../../../components/auth');
   const { isBureauManager } = require('../../../../components/auth/user-type');
 
-  module.exports = function(app) {
+  module.exports = function (app) {
     app.get(
       '/electoral-register/local-authority/:laCode/edit-users',
       'electoral-register.local-authority.edit-users.get',
       auth.verify,
       isBureauManager,
-      controller.getEditUsers(app)
+      controller.getEditUsers(app),
     );
 
     app.post(
@@ -19,7 +19,7 @@
       'electoral-register.local-authority.edit-users.post',
       auth.verify,
       isBureauManager,
-      controller.postEditUsers(app)
+      controller.postEditUsers(app),
     );
 
     app.get(
@@ -27,7 +27,7 @@
       'electoral-register.local-authority.confirm-user-edits.get',
       auth.verify,
       isBureauManager,
-      controller.getConfirmUserEdits(app)
+      controller.getConfirmUserEdits(app),
     );
 
     app.post(
@@ -35,8 +35,24 @@
       'electoral-register.local-authority.confirm-user-edits.post',
       auth.verify,
       isBureauManager,
-      controller.postConfirmUserEdits(app)
-    )
+      controller.postConfirmUserEdits(app),
+    );
+
+    app.post(
+      '/electoral-register/local-authority/:laCode/resend-invitation/confirm',
+      'electoral-register.local-authority.resend-invitation.get',
+      auth.verify,
+      isBureauManager,
+      controller.getResendInivitationEmail(app),
+    );
+
+    app.post(
+      '/electoral-register/local-authority/:laCode/resend-invitation',
+      'electoral-register.local-authority.resend-invitation.post',
+      auth.verify,
+      isBureauManager,
+      controller.postResendInivitationEmail(app),
+    );
   };
 
 })();

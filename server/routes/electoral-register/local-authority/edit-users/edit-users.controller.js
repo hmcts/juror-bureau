@@ -3,7 +3,7 @@
 
   const _ = require('lodash');
   const { makeManualError } = require('../../../../lib/mod-utils');
-  const { localAuthorityInfoDAO, editLaUsersDAO } = require('../../../../objects/electoral-register');
+  const { localAuthorityInfoDAO, editLaUsersDAO, resendLaUserInvite } = require('../../../../objects/electoral-register');
 
   module.exports.getEditUsers = (app) => async (req, res) => {
     const { laCode } = req.params;
@@ -13,25 +13,17 @@
     delete req.session.errors;
     delete req.session.formFields;
 
-    let localAuthorityInfo;
-    try {
-      localAuthorityInfo = await localAuthorityInfoDAO.get(req, laCode);
-      app.logger.info('Fetched local authority information for editing users', {
-        auth: req.session.authentication,
-        laCode,
-      });
-    } catch (err) {
-      app.logger.crit('Error fetching local authority information for editing users', {
-        auth: req.session.authentication,
-        error: (typeof err.error !== 'undefined') ? err.error : err.toString(),
-      });
-    }
+    const localAuthorityInfo = await getLocalAuthorityInfo(app, req, laCode);
 
     return res.render('electoral-register/edit-users.njk', {
       localAuthorityInfo,
       cancelUrl: app.namedRoutes.build('electoral-register.local-authority.get', { laCode }),
       tmpBody,
       postUrl: app.namedRoutes.build('electoral-register.local-authority.edit-users.post', { laCode }),
+      resendInvitationUrl: app.namedRoutes.build(
+        'electoral-register.local-authority.resend-invitation.get',
+        { laCode },
+      ),
       errors: {
         title: 'Please check the form',
         count: typeof tmpErrors !== 'undefined' ? Object.keys(tmpErrors).length : 0,
@@ -63,19 +55,7 @@
     const emails = _.clone(req.session[`editLaEmailAddresses-${laCode}`]) || {};
     delete req.session[`editLaEmailAddresses-${laCode}`];
 
-    let localAuthorityInfo;
-    try {
-      localAuthorityInfo = await localAuthorityInfoDAO.get(req, laCode);
-      app.logger.info('Fetched local authority information for editing users', {
-        auth: req.session.authentication,
-        laCode,
-      });
-    } catch (err) {
-      app.logger.crit('Error fetching local authority information for editing users', {
-        auth: req.session.authentication,
-        error: (typeof err.error !== 'undefined') ? err.error : err.toString(),
-      });
-    }
+    const localAuthorityInfo = await getLocalAuthorityInfo(app, req, laCode);
 
     return res.render('electoral-register/edit-users-confirm.njk', {
       localAuthorityInfo,
@@ -194,5 +174,70 @@
 
     return res.redirect(app.namedRoutes.build('electoral-register.local-authority.get', { laCode }));
   };
+
+  module.exports.getResendInivitationEmail = (app) => async (req, res) => {
+    const { laCode } = req.params;
+    const { email } = req.body;
+    const localAuthorityInfo = await getLocalAuthorityInfo(app, req, laCode);
+    const user = localAuthorityInfo?.users.find((item) => item.email === email);
+
+    if (!user || user.status !== 'PENDING_ACCEPTANCE') {
+      req.session.errors = makeManualError('users', 'Select a user with an outstanding invitation.');
+
+      return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
+    }
+
+    req.session.resendInviteEmail = email;
+
+    return res.render('electoral-register/resend-invitation.njk', {
+      localAuthorityInfo,
+      email,
+      postUrl: app.namedRoutes.build('electoral-register.local-authority.resend-invitation.post', { laCode }),
+      cancelUrl: app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }),
+    });
+  };
+
+  module.exports.postResendInivitationEmail = (app) => async (req, res) => {
+    const { laCode } = req.params;
+    const email = req.session.resendInviteEmail;
+    delete req.session.resendInviteEmail;
+
+    let response;
+    try {
+      response = await resendLaUserInvite.post(req, laCode, { email });
+    } catch (err) {
+      app.logger.crit('Error resending sign-up invitation', {
+        laCode,
+        email,
+        error: (typeof err.error !== 'undefined') ? err.error : err.toString(),
+      });
+      req.session.errors = makeManualError('users', 'Failed to resend sign-up invitation.');
+      return res.redirect(app.namedRoutes.build('electoral-register.local-authority.get', { laCode }));
+    }
+
+    console.log(response);
+
+    req.session.bannerMessage = `Sign-up invitation resent to ${email}.`;
+    return res.redirect(app.namedRoutes.build('electoral-register.local-authority.get', { laCode }));
+  };
+
+  async function getLocalAuthorityInfo (app, req, laCode) {
+    try {
+      const localAuthorityInfo = await localAuthorityInfoDAO.get(req, laCode);
+
+      app.logger.info('Fetched local authority information for editing users', {
+        auth: req.session.authentication,
+        laCode,
+      });
+
+      return localAuthorityInfo;
+    } catch (err) {
+      app.logger.crit('Error fetching local authority information for editing users', {
+        auth: req.session.authentication,
+        laCode,
+        error: (typeof err.error !== 'undefined') ? err.error : err.toString(),
+      });
+    }
+  }
 
 })();

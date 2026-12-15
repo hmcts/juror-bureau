@@ -811,3 +811,11 @@ dt.govuk-summary-list-mod {
   justify-content: flex-end;
   white-space: nowrap;
 }
+
+.mod-link-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
