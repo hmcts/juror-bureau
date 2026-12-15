@@ -111,6 +111,22 @@ describe('Deferral reason and decision validator:', () => {
     expect(validatorResult).to.be.undefined;
   });
 
+  [
+    ['10 January 2025', 'Dates must only include numbers and forward slashes'],
+    ['10/01/20255', 'Enter a date to defer to in the correct format, for example, 31/01/2023'],
+    ['31/02/2025', 'Enter a date in the correct format, for example, 31/01/2023'],
+  ].forEach(([deferralDate, message]) => {
+    it(`should reject the invalid granted deferral date ${deferralDate}`, () => {
+      const validatorResult = allocationValidator({
+        deferralReason: 'A',
+        deferralDecision: 'GRANT',
+        deferralDate,
+      });
+
+      expect(validatorResult.deferralDate[0].details).to.equal(message);
+    });
+  });
+
 });
 
 describe('Deferral date and reason validator', () => {

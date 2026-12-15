@@ -63,6 +63,30 @@ describe('Reassign before process validators:', () => {
       expect(result.deferralDate[0].details).to.equal('Dates must only include numbers and forward slashes');
     });
 
+    it('rejects an overlong date', () => {
+      const result = validator.deferralDateAndReason(
+        { deferralDate: '01/01/20255', deferralReason: 'A' },
+        minDate,
+        maxDate,
+      );
+
+      expect(result.deferralDate[0].details).to.equal(
+        'Enter a date to defer to in the correct format, for example, 31/01/2023',
+      );
+    });
+
+    it('rejects a date that does not exist', () => {
+      const result = validator.deferralDateAndReason(
+        { deferralDate: '31/02/2025', deferralReason: 'A' },
+        minDate,
+        maxDate,
+      );
+
+      expect(result.deferralDate[0].details).to.equal(
+        'Enter a date in the correct format, for example, 31/01/2023',
+      );
+    });
+
     it('rejects a date before the original summons date', () => {
       const result = validator.deferralDateAndReason(
         { deferralDate: '31/12/2024', deferralReason: 'A' },

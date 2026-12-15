@@ -110,6 +110,12 @@ describe('Paper reply validators:', () => {
       expect(validator.jurorDetails(validDetails)).to.be.undefined;
     });
 
+    it('accepts a valid email address', () => {
+      const result = validator.jurorDetails({ ...validDetails, emailAddress: 'alex@example.com' });
+
+      expect(result).to.be.undefined;
+    });
+
     it('accepts common UK and international UK phone formats', () => {
       ['07123456789', '+447123456789', '00447123456789'].forEach((primaryPhone) => {
         expect(validator.jurorDetails({ ...validDetails, primaryPhone })).to.be.undefined;
@@ -145,6 +151,14 @@ describe('Paper reply validators:', () => {
 
       expectError(futureResult, 'dateOfBirth', 'Date of birth must be in the past');
       expectError(oldResult, 'dateOfBirth', 'Date of birth cannot be more than 125 years ago');
+    });
+
+    it('rejects invalid date of birth characters and calendar dates', () => {
+      const charactersResult = validator.jurorDetails({ ...validDetails, dateOfBirth: '01/ab/2000' });
+      const calendarResult = validator.jurorDetails({ ...validDetails, dateOfBirth: '31/02/2000' });
+
+      expectError(charactersResult, 'dateOfBirth', 'Dates must only include numbers and forward slashes');
+      expectError(calendarResult, 'dateOfBirth', 'Enter a date in the correct format, for example, 31/01/2023');
     });
 
     it('limits relationship and other details', () => {
