@@ -37,7 +37,11 @@
               <span class="govuk-caption-m">{{ user.status }}</span>
             </dd>
             <dd class="govuk-summary-list__actions">
-              <a class="govuk-link" href="#">Remove<span class="govuk-visually-hidden"> user</span></a>
+              <form action="{{ removeEmailUrl }}" method="post" id="removeLaUserForm-{{ loop.index }}">
+                <input type="hidden" name="email" value="{{ user.email }}">
+                {{ csrfProtection(csrftoken) }}
+                <button class="govuk-link" type="submit">Remove<span class="govuk-visually-hidden"> user</span></button>
+              </form>
             </dd>
           </div>
         {% endfor %}

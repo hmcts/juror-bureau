@@ -21,6 +21,30 @@
       isBureauManager,
       controller.postEditUsers(app)
     );
+
+    app.post(
+      '/electoral-register/local-authority/:laCode/remove-user-link',
+      'electoral-register.local-authority.remove-user-link.post',
+      auth.verify,
+      isBureauManager,
+      controller.postRemoveUserLink(app)
+    );
+
+    app.get(
+      '/electoral-register/local-authority/:laCode/remove-user',
+      'electoral-register.local-authority.remove-user.get',
+      auth.verify,
+      isBureauManager,
+      controller.getRemoveUser(app)
+    );
+
+    app.post(
+      '/electoral-register/local-authority/:laCode/remove-user',
+      'electoral-register.local-authority.remove-user.post',
+      auth.verify,
+      isBureauManager,
+      controller.postRemoveUser(app)
+    );
   };
 
 })();
