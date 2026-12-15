@@ -22,6 +22,22 @@
       controller.postEditUsers(app)
     );
 
+    app.get(
+      '/electoral-register/local-authority/:laCode/add-users',
+      'electoral-register.local-authority.add-users.get',
+      auth.verify,
+      isBureauManager,
+      controller.getAddUsers(app)
+    );
+
+    app.post(
+      '/electoral-register/local-authority/:laCode/add-users',
+      'electoral-register.local-authority.add-users.post',
+      auth.verify,
+      isBureauManager,
+      controller.postAddUsers(app)
+    )
+
     app.post(
       '/electoral-register/local-authority/:laCode/remove-user-link',
       'electoral-register.local-authority.remove-user-link.post',

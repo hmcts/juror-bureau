@@ -34,6 +34,7 @@
       localAuthorityInfo,
       cancelUrl: app.namedRoutes.build('electoral-register.local-authority.get', { laCode }),
       tmpBody,
+      postUrl: app.namedRoutes.build('electoral-register.local-authority.edit-users.post', { laCode }),
       removeEmailUrl: app.namedRoutes.build('electoral-register.local-authority.remove-user-link.post', { laCode }),
       errors: {
         title: 'Please check the form',
@@ -46,37 +47,83 @@
   module.exports.postEditUsers = (app) => async (req, res) => {
     const { laCode } = req.params;
 
-    const validatorResult = validate(req.body, validator.editUsers());
-
-    if (typeof validatorResult !== 'undefined') {
-      req.session.errors = validatorResult;
-      req.session.formFields = req.body;
-      return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
+    if (!Array.isArray(req.body.emails)) {
+      req.body.emails = [req.body.emails];
     }
 
-    const payload = {
-      laCode,
-      notes: req.body.notes,
-    }
+    console.log('Adding local authority users', { laCode, emails: req.body.emails });
 
+    req.session[`addLaEmailAddresses-${laCode}`] = req.body.emails;
+
+    return res.redirect(app.namedRoutes.build('electoral-register.local-authority.add-users.get', { laCode }));
+  };
+
+  module.exports.getAddUsers = (app) => async (req, res) => {
+    const { laCode } = req.params;
+
+    const tmpErrors = _.clone(req.session.errors);
+    delete req.session.errors;
+
+    const emails = _.clone(req.session[`addLaEmailAddresses-${laCode}`]);
+    delete req.session[`addLaEmailAddresses-${laCode}`];
+
+    let localAuthorityInfo;
     try {
-      await editLaUsersDAO.post(req, laCode, payload);
-      
-      app.logger.info('Edited local authority users', {
+      localAuthorityInfo = await localAuthorityInfoDAO.get(req, laCode);
+      app.logger.info('Fetched local authority information for editing users', {
         auth: req.session.authentication,
-        laCode,
-      });
+        laCode
+      })
     } catch (err) {
-      app.logger.crit('Error editing local authority users', {
+      app.logger.crit('Error fetching local authority information for editing users', {
         auth: req.session.authentication,
-        body: payload,
         error: (typeof err.error !== 'undefined') ? err.error : err.toString(),
       });
-
-      return res.render('_errors/generic', { err });
     }
 
-    return res.redirect(app.namedRoutes.build('electoral-register.local-authority.get', { laCode }));
+    return res.render('electoral-register/add-users.njk', {
+      localAuthorityInfo,
+      postUrl: app.namedRoutes.build('electoral-register.local-authority.add-users.post', { laCode }),
+      cancelUrl: app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }),
+      emails,
+      errors: {
+        title: 'Please check the form',
+        count: typeof tmpErrors !== 'undefined' ? Object.keys(tmpErrors).length : 0,
+        items: tmpErrors,
+      },
+    });
+  };
+
+  module.exports.postAddUsers = (app) => async (req, res) => {
+    const { laCode } = req.params;
+
+    if (!Array.isArray(req.body.emails)) {
+      req.body.emails = [req.body.emails];
+    }
+
+    const { emails } = req.body;
+
+    console.log('Adding local authority user', { laCode, emails });
+
+    try {
+      await editLaUsersDAO.post(req, laCode, { emails });
+      app.logger.info('Added local authority users', {
+        auth: req.session.authentication,
+        laCode,
+        emails
+      });
+    } catch (err) {
+      app.logger.crit('Error adding local authority users', {
+        auth: req.session.authentication,
+        laCode,
+        emails,
+        error: (typeof err.error !== 'undefined') ? err.error : err.toString(),
+      });
+    }
+
+    req.session.bannerMessage = `Portal access updated. ${emails.length} sign-up invitation${emails.length > 1 ? 's' : ''} sent.`
+
+    return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
   };
 
   module.exports.postRemoveUserLink = (app) => async (req, res) => {
@@ -148,7 +195,5 @@
 
     return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
   };
-
-
 
 })();

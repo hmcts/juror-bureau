@@ -1,0 +1,52 @@
+{% extends "layouts/default.njk" %}
+
+{% from "govuk/components/character-count/macro.njk" import govukCharacterCount %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "includes/csrf.njk" import csrfProtection %}
+
+{% set currentApp = "Electoral register management" %}
+
+{% block page_title %}{{ serviceName }} - Electoral register management - Local authority - add users{% endblock %}
+{% block page_identifier %}Electoral register management - Local authority - add users{% endblock %}
+
+{% block content %}
+
+  {% include "includes/errors.njk" %} 
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ localAuthorityInfo.localAuthorityName }}</span>
+      <h1 class="govuk-heading-l govuk-!-margin-bottom-6">Check your changes</h1>
+
+      <h2 class="govuk-heading-m govuk-!-margin-bottom-6">{{ emails | length }} invitation{{ "s" if emails | length > 1 else "" }} to send</h2>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for email in emails %}
+          <li>{{ email }}</li>
+        {% endfor %}
+      </ul>
+      <p class="govuk-body">Each new user will receive an email with a link to sign up for portal access to {{ localAuthorityInfo.localAuthorityName }}.</p>
+
+      <form action="{{ postUrl }}" method="post" id="addLaUsersForm">
+      
+        {% for email in emails %}
+          <input type="hidden" name="emails" value="{{ email }}">
+        {% endfor %}
+
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Send invitations",
+            type: "submit"
+          }) }}
+
+          <a class="govuk-link govuk-link--no-visited-state" href="{{ cancelUrl }}">Cancel</a>
+        </div>
+
+        {{ csrfProtection(csrftoken) }}
+      </form>
+
+    </div>
+  </div>
+
+{% endblock %}
