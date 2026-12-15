@@ -435,55 +435,58 @@
   }
 
   function buildQueryParams(searchBy, query) {
-    let queryParams = '';
+    const queryParams = new URLSearchParams();
 
     switch (searchBy) {
     case 'jurorNumber':
-      const validJurorNumber = modUtils.validateQueryParam(null, null, `?jurorNumber=${query.jurorNumber}`, null);
-      queryParams = `?searchBy=jurorNumber&jurorNumber=${validJurorNumber}`;
+      queryParams.set('searchBy', 'jurorNumber');
+      queryParams.set('jurorNumber', query.jurorNumber);
       break;
     case 'jurorName':
-      const validJurorName = modUtils.validateQueryParam(null, null, `?jurorName=${query.jurorName}`, null);
-      queryParams = `?searchBy=jurorName&jurorName=${validJurorName}`;
+      queryParams.set('searchBy', 'jurorName');
+      queryParams.set('jurorName', query.jurorName);
       break;
     case 'pool':
-      const validPoolNumber = modUtils.validateQueryParam(null, null, `?poolNumber=${query.poolNumber}`, null);
-      queryParams = `?searchBy=pool&poolNumber=${validPoolNumber}`;
+      queryParams.set('searchBy', 'pool');
+      queryParams.set('poolNumber', query.poolNumber);
       break;
     case 'court':
-      queryParams = `?searchBy=court&courtName=${query.courtName}`;
+      queryParams.set('searchBy', 'court');
+      queryParams.set('courtName', query.courtName);
       query.showOnly = 'SHOW_ONLY_DEFERRED';
       break;
     case 'date':
+      queryParams.set('searchBy', 'date');
       if (query.dateDeferredTo) {
         const validDateDeferredTo = moment(query.dateDeferredTo, ['DD/MM/YYYY','YYYY-MM-DD'], true).isValid() ? query.dateDeferredTo : null;
-        queryParams = `?searchBy=date&dateDeferredTo=${dateFilter(validDateDeferredTo, 'DD/MM/yyyy', 'yyyy-MM-DD')}`;
+        queryParams.set('dateDeferredTo', dateFilter(validDateDeferredTo, 'DD/MM/yyyy', 'yyyy-MM-DD'));
       }
       if (query.nextDueAtCourtDate) {
         const validNextDueAtCourtDate = moment(query.nextDueAtCourtDate, ['DD/MM/YYYY','YYYY-MM-DD'], true).isValid() ? query.nextDueAtCourtDate : null;
-        queryParams = `?searchBy=date&nextDueAtCourtDate=${dateFilter(validNextDueAtCourtDate, 'DD/MM/yyyy', 'yyyy-MM-DD')}`;
+        queryParams.set('nextDueAtCourtDate', dateFilter(validNextDueAtCourtDate, 'DD/MM/yyyy', 'yyyy-MM-DD'));
       }
       break;
     case 'postcode':
-      queryParams = `?searchBy=postcode&postcode=${query.postcode}`;
+      queryParams.set('searchBy', 'postcode');
+      queryParams.set('postcode', query.postcode);
       break;
     case 'trial':
-      const validTrialNumber = modUtils.validateQueryParam(null, null, `?trialNumber=${query.trialNumber}`, null);
-      queryParams = `?searchBy=trial&trialNumber=${encodeURIComponent(validTrialNumber)}`;
+      queryParams.set('searchBy', 'trial');
+      queryParams.set('trialNumber', query.trialNumber);
       break;
     }
 
     if (query.include) {
-      queryParams += `&include=${query.include}`;
+      queryParams.set('include', query.include);
     }
     if (query.showOnly) {
-      queryParams += `&showOnly=${query.showOnly}`;
+      queryParams.set('showOnly', query.showOnly);
     }
     if (query.showFilter) {
-      queryParams += '&showFilter=true';
+      queryParams.set('showFilter', 'true');
     }
 
-    return queryParams;
+    return `?${queryParams.toString()}`;
   };
 
 
