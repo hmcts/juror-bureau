@@ -1,3 +1,5 @@
+const { makeManualError } = require('../../../../lib/mod-utils');
+
 (() => {
   'use strict';
 
@@ -110,11 +112,14 @@
 
     const { addEmails, removeEmails } = req.body;
 
-    console.log('Adding local authority user', { laCode, addEmails, removeEmails });
-
+    const addEmailsStatus = {
+      success: [],
+      failed: []
+    }
     if (addEmails && addEmails.length) {
+      let addEmailsResponse;
       try {
-        await editLaUsersDAO.post(req, laCode, { emails: addEmails });
+        addEmailsResponse = await editLaUsersDAO.post(req, laCode, { emails: addEmails });
         app.logger.info('Added local authority users', {
           auth: req.session.authentication,
           laCode,
@@ -128,10 +133,20 @@
           error: (typeof err.error !== 'undefined') ? err.error : err.toString(),
         });
       }
+      if (addEmailsResponse && addEmailsResponse.length) {
+        addEmailsStatus.success = addEmailsResponse.filter(item => item.status === 201).map(item => item.email);
+        addEmailsStatus.failed = addEmailsResponse.filter(item => item.status !== 201)
+      }
+    }
+
+    const removeEmailsStatus = {
+      success: [],
+      failed: []
     }
     if (removeEmails && removeEmails.length) {
+      let removeEmailsResponse;
       try {
-        await editLaUsersDAO.delete(req, laCode, { emails: removeEmails });
+        removeEmailsResponse = await editLaUsersDAO.delete(req, laCode, { emails: removeEmails });
         app.logger.info('Removed local authority users', {
           auth: req.session.authentication,
           laCode,
@@ -145,17 +160,31 @@
           error: (typeof err.error !== 'undefined') ? err.error : err.toString(),
         });
       }
+      console.log('Remove emails status:', removeEmailsResponse);
+      if (removeEmailsResponse && removeEmailsResponse.length) {
+        removeEmailsStatus.success = removeEmailsResponse.filter(item => item.status === 204).map(item => item.email);
+        removeEmailsStatus.failed = removeEmailsResponse.filter(item => item.status !== 204)
+      }
     }
 
-    req.session.bannerMessage = 'Portal access updated.'
-    if (addEmails && addEmails.length) {
-      req.session.bannerMessage += ` ${addEmails.length} sign-up invitation${addEmails.length > 1 ? 's' : ''} sent.`
-    }
-    if (removeEmails && removeEmails.length) {
-      req.session.bannerMessage += ` ${removeEmails.length} user${removeEmails.length > 1 ? 's' : ''} removed.`
+
+    if ((addEmailsStatus?.success && addEmailsStatus.success.length) || (removeEmailsStatus?.success && removeEmailsStatus.success.length)) {
+      req.session.bannerMessage = 'Portal access updated.'
+      if (addEmailsStatus?.success && addEmailsStatus.success.length) {
+        req.session.bannerMessage += ` ${addEmailsStatus.success.length} sign-up invitation${addEmailsStatus.success.length > 1 ? 's' : ''} sent.`
+      }
+      if (addEmailsStatus?.failed && addEmailsStatus.failed.length) {
+        req.session.errors = makeManualError('users', ` ${addEmailsStatus.failed.length} sign-up invitation${addEmailsStatus.failed.length > 1 ? 's' : ''} failed to be sent.`)
+      }
+      if (removeEmailsStatus?.success && removeEmailsStatus.success.length) {
+        req.session.bannerMessage += ` ${removeEmailsStatus.success.length} user${removeEmailsStatus.success.length > 1 ? 's' : ''} removed.`
+      }
+      if (removeEmailsStatus?.failed && removeEmailsStatus.failed.length) {
+        req.session.errors = makeManualError('users', ` ${removeEmailsStatus.failed.length} user${removeEmailsStatus.failed.length > 1 ? 's' : ''} failed to be removed.`)
+      }
     }
 
-    return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
+    return res.redirect(app.namedRoutes.build('electoral-register.local-authority.get', { laCode }));
   };
 
 })();

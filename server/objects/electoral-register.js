@@ -114,12 +114,20 @@
       return {
         uri: this.resource.replace('{laCode}', laCode),
         body: replaceAllObjKeys(body, _.snakeCase),
+        transform: data => {
+          delete data['_headers'];
+          return replaceAllObjKeys(Object.values(data), _.camelCase);
+        },
       }
     },
     delete: function(laCode, body) {
       return {
         uri: this.resource.replace('{laCode}', laCode),
         body: replaceAllObjKeys(body, _.snakeCase),
+        transform: data => {
+          delete data['_headers'];
+          return replaceAllObjKeys(Object.values(data), _.camelCase);
+        },
       }
     }
   });
@@ -129,6 +137,10 @@
       return {
         uri: this.resource.replace('{laCode}', laCode),
         body: replaceAllObjKeys(body, _.snakeCase),
+        transform: data => {
+          delete data['_headers'];
+          return replaceAllObjKeys(Object.values(data), _.camelCase);
+        },
       }
     }
   });
