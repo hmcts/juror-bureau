@@ -1,12 +1,9 @@
-const { makeManualError } = require('../../../../lib/mod-utils');
-
 (() => {
   'use strict';
 
   const _ = require('lodash');
-  const { validate } = require('validate.js');
-  const { localAuthorityInfoDAO, editLaUsersDAO, resendLaUserInvite } = require('../../../../objects/electoral-register');
-  const validator = require('../../../../config/validation/electoral-register');
+  const { makeManualError } = require('../../../../lib/mod-utils');
+  const { localAuthorityInfoDAO, editLaUsersDAO } = require('../../../../objects/electoral-register');
 
   module.exports.getEditUsers = (app) => async (req, res) => {
     const { laCode } = req.params;
@@ -21,8 +18,8 @@ const { makeManualError } = require('../../../../lib/mod-utils');
       localAuthorityInfo = await localAuthorityInfoDAO.get(req, laCode);
       app.logger.info('Fetched local authority information for editing users', {
         auth: req.session.authentication,
-        laCode
-      })
+        laCode,
+      });
     } catch (err) {
       app.logger.crit('Error fetching local authority information for editing users', {
         auth: req.session.authentication,
@@ -46,18 +43,12 @@ const { makeManualError } = require('../../../../lib/mod-utils');
   module.exports.postEditUsers = (app) => async (req, res) => {
     const { laCode } = req.params;
 
-    if (req.body.addEmails && !Array.isArray(req.body.addEmails)) {
-      req.body.addEmails = [req.body.addEmails];
-    }
-    if (req.body.removeEmails && !Array.isArray(req.body.removeEmails)) {
-      req.body.removeEmails = [req.body.removeEmails];
-    }
-
-    console.log('Editing local authority users', { laCode, addEmails: req.body.addEmails, removeEmails: req.body.removeEmails });
+    const addEmails = [].concat(req.body.addEmails || []);
+    const removeEmails = [].concat(req.body.removeEmails || []);
 
     req.session[`editLaEmailAddresses-${laCode}`] = {
-      addEmails: req.body.addEmails,
-      removeEmails: req.body.removeEmails
+      addEmails,
+      removeEmails,
     };
 
     return res.redirect(app.namedRoutes.build('electoral-register.local-authority.confirm-user-edits.get', { laCode }));
@@ -69,7 +60,7 @@ const { makeManualError } = require('../../../../lib/mod-utils');
     const tmpErrors = _.clone(req.session.errors);
     delete req.session.errors;
 
-    const emails = _.clone(req.session[`editLaEmailAddresses-${laCode}`]);
+    const emails = _.clone(req.session[`editLaEmailAddresses-${laCode}`]) || {};
     delete req.session[`editLaEmailAddresses-${laCode}`];
 
     let localAuthorityInfo;
@@ -77,8 +68,8 @@ const { makeManualError } = require('../../../../lib/mod-utils');
       localAuthorityInfo = await localAuthorityInfoDAO.get(req, laCode);
       app.logger.info('Fetched local authority information for editing users', {
         auth: req.session.authentication,
-        laCode
-      })
+        laCode,
+      });
     } catch (err) {
       app.logger.crit('Error fetching local authority information for editing users', {
         auth: req.session.authentication,
@@ -90,8 +81,8 @@ const { makeManualError } = require('../../../../lib/mod-utils');
       localAuthorityInfo,
       postUrl: app.namedRoutes.build('electoral-register.local-authority.confirm-user-edits.post', { laCode }),
       cancelUrl: app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }),
-      addEmails: emails.addEmails,
-      removeEmails: emails.removeEmails,
+      addEmails: emails.addEmails || [],
+      removeEmails: emails.removeEmails || [],
       errors: {
         title: 'Please check the form',
         count: typeof tmpErrors !== 'undefined' ? Object.keys(tmpErrors).length : 0,
@@ -103,27 +94,23 @@ const { makeManualError } = require('../../../../lib/mod-utils');
   module.exports.postConfirmUserEdits = (app) => async (req, res) => {
     const { laCode } = req.params;
 
-    if (req.body.addEmails && !Array.isArray(req.body.addEmails)) {
-      req.body.addEmails = [req.body.addEmails];
-    }
-    if (req.body.removeEmails && !Array.isArray(req.body.removeEmails)) {
-      req.body.removeEmails = [req.body.removeEmails];
-    }
-
-    const { addEmails, removeEmails } = req.body;
+    const addEmails = [].concat(req.body.addEmails || []);
+    const removeEmails = [].concat(req.body.removeEmails || []);
 
     const addEmailsStatus = {
       success: [],
-      failed: []
-    }
-    if (addEmails && addEmails.length) {
+      failed: [],
+    };
+
+    if (addEmails.length) {
       let addEmailsResponse;
+
       try {
         addEmailsResponse = await editLaUsersDAO.post(req, laCode, { emails: addEmails });
         app.logger.info('Added local authority users', {
           auth: req.session.authentication,
           laCode,
-          emails: addEmails
+          emails: addEmails,
         });
       } catch (err) {
         app.logger.crit('Error adding local authority users', {
@@ -133,24 +120,29 @@ const { makeManualError } = require('../../../../lib/mod-utils');
           error: (typeof err.error !== 'undefined') ? err.error : err.toString(),
         });
       }
+
       if (addEmailsResponse && addEmailsResponse.length) {
-        addEmailsStatus.success = addEmailsResponse.filter(item => item.status === 201).map(item => item.email);
-        addEmailsStatus.failed = addEmailsResponse.filter(item => item.status !== 201)
+        addEmailsStatus.success = addEmailsResponse
+          .filter((item) => item.status === 201)
+          .map((item) => item.email);
+        addEmailsStatus.failed = addEmailsResponse.filter((item) => item.status !== 201);
       }
     }
 
     const removeEmailsStatus = {
       success: [],
-      failed: []
-    }
-    if (removeEmails && removeEmails.length) {
+      failed: [],
+    };
+
+    if (removeEmails.length) {
       let removeEmailsResponse;
+
       try {
         removeEmailsResponse = await editLaUsersDAO.delete(req, laCode, { emails: removeEmails });
         app.logger.info('Removed local authority users', {
           auth: req.session.authentication,
           laCode,
-          emails: removeEmails
+          emails: removeEmails,
         });
       } catch (err) {
         app.logger.crit('Error removing local authority users', {
@@ -160,27 +152,43 @@ const { makeManualError } = require('../../../../lib/mod-utils');
           error: (typeof err.error !== 'undefined') ? err.error : err.toString(),
         });
       }
-      console.log('Remove emails status:', removeEmailsResponse);
+
       if (removeEmailsResponse && removeEmailsResponse.length) {
-        removeEmailsStatus.success = removeEmailsResponse.filter(item => item.status === 204).map(item => item.email);
-        removeEmailsStatus.failed = removeEmailsResponse.filter(item => item.status !== 204)
+        removeEmailsStatus.success = removeEmailsResponse
+          .filter((item) => item.status === 204)
+          .map((item) => item.email);
+        removeEmailsStatus.failed = removeEmailsResponse.filter((item) => item.status !== 204);
       }
     }
 
+    const addedCount = addEmailsStatus.success.length;
+    const addFailedCount = addEmailsStatus.failed.length;
+    const removedCount = removeEmailsStatus.success.length;
+    const removeFailedCount = removeEmailsStatus.failed.length;
 
-    if ((addEmailsStatus?.success && addEmailsStatus.success.length) || (removeEmailsStatus?.success && removeEmailsStatus.success.length)) {
-      req.session.bannerMessage = 'Portal access updated.'
-      if (addEmailsStatus?.success && addEmailsStatus.success.length) {
-        req.session.bannerMessage += ` ${addEmailsStatus.success.length} sign-up invitation${addEmailsStatus.success.length > 1 ? 's' : ''} sent.`
+    if (addedCount || removedCount) {
+      req.session.bannerMessage = 'Portal access updated.';
+
+      if (addedCount) {
+        req.session.bannerMessage += ` ${addedCount} sign-up invitation${addedCount > 1 ? 's' : ''} sent.`;
       }
-      if (addEmailsStatus?.failed && addEmailsStatus.failed.length) {
-        req.session.errors = makeManualError('users', ` ${addEmailsStatus.failed.length} sign-up invitation${addEmailsStatus.failed.length > 1 ? 's' : ''} failed to be sent.`)
+
+      if (addFailedCount) {
+        req.session.errors = makeManualError(
+          'users',
+          ` ${addFailedCount} sign-up invitation${addFailedCount > 1 ? 's' : ''} failed to be sent.`,
+        );
       }
-      if (removeEmailsStatus?.success && removeEmailsStatus.success.length) {
-        req.session.bannerMessage += ` ${removeEmailsStatus.success.length} user${removeEmailsStatus.success.length > 1 ? 's' : ''} removed.`
+
+      if (removedCount) {
+        req.session.bannerMessage += ` ${removedCount} user${removedCount > 1 ? 's' : ''} removed.`;
       }
-      if (removeEmailsStatus?.failed && removeEmailsStatus.failed.length) {
-        req.session.errors = makeManualError('users', ` ${removeEmailsStatus.failed.length} user${removeEmailsStatus.failed.length > 1 ? 's' : ''} failed to be removed.`)
+
+      if (removeFailedCount) {
+        req.session.errors = makeManualError(
+          'users',
+          ` ${removeFailedCount} user${removeFailedCount > 1 ? 's' : ''} failed to be removed.`,
+        );
       }
     }
 
