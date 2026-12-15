@@ -15,6 +15,15 @@
   {% set notesError = {"text": errors.items['notes'][0].details} %}
 {% endif %}
 
+{%
+  set displayStatuses = {
+    ACTIVE: "Active",
+    PENDING_ACCEPTANCE: "Invitation sent · awaiting sign-up",
+    REMOVED: "Removed",
+    UNKNOWN: "Active"
+  }
+%}
+
 {% block content %}
 
   {% include "includes/errors.njk" %} 
@@ -36,7 +45,7 @@
           <div class="govuk-summary-list__row">
             <dd class="govuk-summary-list__value">
               <span class="govuk-body govuk-!-font-weight-bold" data-la-user-email>{{ user.email }}</span>
-              <span class="govuk-caption-m">{{ user.status }}</span>
+              <span class="govuk-caption-m">{{ displayStatuses[user.status] }}</span>
             </dd>
             <dd class="govuk-summary-list__actions">
               <form action="{{ removeEmailUrl }}" method="post" id="removeLaUserForm-{{ loop.index }}">
