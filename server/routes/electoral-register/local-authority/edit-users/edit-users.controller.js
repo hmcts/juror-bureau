@@ -38,6 +38,11 @@
     const addEmails = [].concat(req.body.addEmails || []);
     const removeEmails = [].concat(req.body.removeEmails || []);
 
+    if (!addEmails.length && !removeEmails.length) {
+      req.session.errors = makeManualError('email', 'You must add or remove at least one email address');
+      return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
+    }
+
     req.session[`editLaEmailAddresses-${laCode}`] = {
       addEmails,
       removeEmails,
