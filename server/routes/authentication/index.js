@@ -3,6 +3,7 @@
 const controller = require('./authentication.controller');
 const azureController = require('./azure.controller');
 const errors = require('../../components/errors');
+const config = require('../../config/environment')();
 
 const courtSelectionAuth = (req, res, next) => {
   if (
@@ -70,16 +71,14 @@ module.exports = function(app) {
   // dev email auth
   app.post('/auth/dev/email',
     'authentication.email.dev',
-    isDevelopment,
+    requireDevEmailAuth,
     controller.postDevEmailAuth(app),
   );
 
-  // allow dev auth only in development
-  function isDevelopment(_, res, next) {
-    const isDev = process.env.NODE_ENV === 'development';
-    const skipSSO = !!process.env.SKIP_SSO || false;
-
-    if (isDev || skipSSO) return next();
+  function requireDevEmailAuth (_, res, next) {
+    if (config.auth.devEmailAuthEnabled) {
+      return next();
+    }
 
     return res.status(401).send();
   }

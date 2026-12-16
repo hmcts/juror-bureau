@@ -48,6 +48,7 @@ const all = {
 
   // auth config
   auth: {
+    devEmailAuthEnabled: process.env.NODE_ENV === 'development' || process.env.SKIP_SSO === 'true',
     authUrl: (tenantId) => `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0`,
     claims: 'User.Read',
     graphUrl: 'https://graph.microsoft.com/v1.0/me',

@@ -37,7 +37,6 @@ const generateNonce = () => {
 module.exports = async (app) => {
   let env = process.env.NODE_ENV || 'development';
   let useAuth = process.env.USE_AUTH || config.useAuth;
-  let skipSSO = !!process.env.SKIP_SSO || false;
 
   // Ensure provided environment values are lowercase
   env = env.toLowerCase();
@@ -154,7 +153,7 @@ module.exports = async (app) => {
     res.locals.trackingCode = config.trackingCode;
     res.locals.serviceName = 'HMCTS Juror';
     res.locals.env = env;
-    res.locals.skipSSO = skipSSO;
+    res.locals.devEmailAuthEnabled = config.auth.devEmailAuthEnabled;
     res.locals.featureFlags = config.featureFlags;
 
     res.locals.responseEditEnabled = config.responseEditEnabled === true;
