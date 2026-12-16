@@ -51,10 +51,10 @@
 
         <div class="govuk-button-group">
           {{ govukButton({
-            text: "Send invitations",
+            text: "Save changes and send invitations" if addEmails | length > 0 else "Save changes",
             type: "submit"
           }) }}
-
+          <button class="govuk-link mod-link-button" type="submit" formaction="{{ changeUrl }}">Change users</button>
           <a class="govuk-link govuk-link--no-visited-state" href="{{ cancelUrl }}">Cancel</a>
         </div>
 

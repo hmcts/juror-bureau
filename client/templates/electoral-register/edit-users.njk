@@ -19,6 +19,7 @@
   set displayStatuses = {
     ACCEPTED: "Active",
     PENDING_ACCEPTANCE: "Invitation sent · awaiting sign-up",
+    NEW: "New · invitation will be sent",
     UNKNOWN: "Unknown"
   }
 %}
@@ -60,7 +61,11 @@
                   </li>
                 {% endif %}
                 <li class="govuk-summary-list__actions-list-item">
-                  <a class="govuk-link govuk-link--no-visited-state" href="#" data-remove-la-user>Remove<span class="govuk-visually-hidden"> user</span></a>
+                  {% if user.isPendingAddition %}
+                    <a class="govuk-link govuk-link--no-visited-state" href="#" data-remove-added-la-user>Remove<span class="govuk-visually-hidden"> user</span></a>
+                  {% else %}
+                    <a class="govuk-link govuk-link--no-visited-state" href="#" data-remove-la-user>Remove<span class="govuk-visually-hidden"> user</span></a>
+                  {% endif %}
                 </li>
               </ul>
             </dd>
@@ -96,6 +101,13 @@
       </form>
 
       <form action="{{ postUrl }}" method="post" id="submitLaUsersForm">
+
+        {% for email in addEmails %}
+          <input type="hidden" name="addEmails" value="{{ email }}">
+        {% endfor %}
+        {% for email in removeEmails %}
+          <input type="hidden" name="removeEmails" value="{{ email }}">
+        {% endfor %}
 
         <div class="govuk-button-group">
           {{ govukButton({

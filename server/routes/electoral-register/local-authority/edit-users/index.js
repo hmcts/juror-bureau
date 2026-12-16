@@ -22,6 +22,14 @@
       controller.postEditUsers(app),
     );
 
+    app.post(
+      '/electoral-register/local-authority/:laCode/edit-users/change',
+      'electoral-register.local-authority.change-users.post',
+      auth.verify,
+      isBureauManager,
+      controller.postChangeUsers(app),
+    );
+
     app.get(
       '/electoral-register/local-authority/:laCode/add-users',
       'electoral-register.local-authority.confirm-user-edits.get',

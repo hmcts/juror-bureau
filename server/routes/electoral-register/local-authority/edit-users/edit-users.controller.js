@@ -3,20 +3,40 @@
 
   const _ = require('lodash');
   const { makeManualError } = require('../../../../lib/mod-utils');
-  const { localAuthorityInfoDAO, editLaUsersDAO, resendLaUserInvite } = require('../../../../objects/electoral-register');
+  const {
+    localAuthorityInfoDAO,
+    editLaUsersDAO,
+    resendLaUserInvite,
+  } = require('../../../../objects/electoral-register');
 
   module.exports.getEditUsers = (app) => async (req, res) => {
     const { laCode } = req.params;
 
     const tmpErrors = _.clone(req.session.errors);
     const tmpBody = _.clone(req.session.formFields);
+    const pendingEdits = _.clone(req.session[`editLaEmailAddresses-${laCode}`]) || {};
     delete req.session.errors;
     delete req.session.formFields;
+    delete req.session[`editLaEmailAddresses-${laCode}`];
 
     const localAuthorityInfo = await getLocalAuthorityInfo(app, req, laCode);
+    const addEmails = pendingEdits.addEmails || [];
+    const removeEmails = pendingEdits.removeEmails || [];
+
+    if (localAuthorityInfo) {
+      localAuthorityInfo.users = localAuthorityInfo.users
+        .filter((user) => !removeEmails.includes(user.email))
+        .concat(addEmails.map((email) => ({
+          email,
+          status: 'NEW',
+          isPendingAddition: true,
+        })));
+    }
 
     return res.render('electoral-register/edit-users.njk', {
       localAuthorityInfo,
+      addEmails,
+      removeEmails,
       cancelUrl: app.namedRoutes.build('electoral-register.local-authority.get', { laCode }),
       tmpBody,
       postUrl: app.namedRoutes.build('electoral-register.local-authority.edit-users.post', { laCode }),
@@ -51,6 +71,17 @@
     return res.redirect(app.namedRoutes.build('electoral-register.local-authority.confirm-user-edits.get', { laCode }));
   };
 
+  module.exports.postChangeUsers = (app) => async (req, res) => {
+    const { laCode } = req.params;
+
+    req.session[`editLaEmailAddresses-${laCode}`] = {
+      addEmails: [].concat(req.body.addEmails || []),
+      removeEmails: [].concat(req.body.removeEmails || []),
+    };
+
+    return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
+  };
+
   module.exports.getConfirmUserEdits = (app) => async (req, res) => {
     const { laCode } = req.params;
 
@@ -65,7 +96,8 @@
     return res.render('electoral-register/edit-users-confirm.njk', {
       localAuthorityInfo,
       postUrl: app.namedRoutes.build('electoral-register.local-authority.confirm-user-edits.post', { laCode }),
-      cancelUrl: app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }),
+      changeUrl: app.namedRoutes.build('electoral-register.local-authority.change-users.post', { laCode }),
+      cancelUrl: app.namedRoutes.build('electoral-register.local-authority.get', { laCode }),
       addEmails: emails.addEmails || [],
       removeEmails: emails.removeEmails || [],
       errors: {
@@ -145,9 +177,6 @@
         removeEmailsStatus.failed = removeEmailsResponse.filter((item) => item.status !== 204);
       }
     }
-
-    console.log('Add Emails Status:', addEmailsStatus);
-    console.log('Remove Emails Status:', removeEmailsStatus);
 
     const addedCount = addEmailsStatus.success.length;
     const addFailedCount = addEmailsStatus.failed.length;
