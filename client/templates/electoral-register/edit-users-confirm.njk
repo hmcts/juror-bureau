@@ -1,8 +1,5 @@
 {% extends "layouts/default.njk" %}
 
-{% from "govuk/components/character-count/macro.njk" import govukCharacterCount %}
-{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
-{% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "includes/csrf.njk" import csrfProtection %}
 
@@ -12,8 +9,6 @@
 {% block page_identifier %}Electoral register management - Local authority - add users{% endblock %}
 
 {% block content %}
-
-  {% include "includes/errors.njk" %} 
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
@@ -40,8 +35,7 @@
         <p class="govuk-body">These users will lose access to {{ localAuthorityInfo.localAuthorityName }} when you save. Any outstanding invitations will be cancelled.</p>
       {% endif %}
 
-      <form action="{{ postUrl }}" method="post" id="addLaUsersForm">
-      
+      <form action="{{ postUrl }}" method="post">
         {% for email in addEmails %}
           <input type="hidden" name="addEmails" value="{{ email }}">
         {% endfor %}

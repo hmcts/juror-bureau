@@ -91,12 +91,13 @@
     }
 
     if (existingUser) {
-      req.session[`editLaEmailAddresses-${laCode}`].removeEmails = removeEmails.filter((item) => item !== existingUser.email);
+      req.session[`editLaEmailAddresses-${laCode}`].removeEmails = removeEmails
+        .filter((item) => item !== existingUser.email);
     } else {
       req.session[`editLaEmailAddresses-${laCode}`].addEmails.push(email);
     }
 
-    req.session.bannerMessage = `<span class="govuk-body govuk-!-font-weight-bold">Email address added</span>`
+    req.session.bannerMessage = '<span class="govuk-body govuk-!-font-weight-bold">Email address added</span>'
       + `<br>${email} has been added to the list. Save your changes to send the sign-up invitation.`;
 
     return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
@@ -135,9 +136,6 @@
   module.exports.getConfirmUserEdits = (app) => async (req, res) => {
     const { laCode } = req.params;
 
-    const tmpErrors = _.clone(req.session.errors);
-    delete req.session.errors;
-
     const emails = _.clone(req.session[`editLaEmailAddresses-${laCode}`]) || {};
     delete req.session[`editLaEmailAddresses-${laCode}`];
 
@@ -150,11 +148,6 @@
       cancelUrl: app.namedRoutes.build('electoral-register.local-authority.get', { laCode }),
       addEmails: emails.addEmails || [],
       removeEmails: emails.removeEmails || [],
-      errors: {
-        title: 'Please check the form',
-        count: typeof tmpErrors !== 'undefined' ? Object.keys(tmpErrors).length : 0,
-        items: tmpErrors,
-      },
     });
   };
 

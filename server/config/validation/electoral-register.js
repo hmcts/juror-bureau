@@ -96,7 +96,7 @@
     };
   };
 
-  validate.validators.setDeadlineDatePicker = function(value, options, key, attributes) {
+  validate.validators.setDeadlineDatePicker = function (value) {
     const dateRegex = /[^0-9\/]+/;
     const tmpErrors = [];
     const dateInitial = validateDateInitial(value);

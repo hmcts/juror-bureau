@@ -1,8 +1,5 @@
 {% extends "layouts/default.njk" %}
 
-{% from "govuk/components/character-count/macro.njk" import govukCharacterCount %}
-{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
-{% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "includes/csrf.njk" import csrfProtection %}
 
@@ -13,8 +10,6 @@
 
 {% block content %}
 
-  {% include "includes/errors.njk" %} 
-
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <span class="govuk-caption-l">{{ localAuthorityInfo.localAuthorityName }}</span>
@@ -23,7 +18,7 @@
       <p class="govuk-body">Send a new invitation to {{ email }} for {{ localAuthorityInfo.localAuthorityName }}.</p>
       <p class="govuk-body">The previous invitation link will be replaced.</p>
 
-      <form action="{{ postUrl }}" method="post" id="addLaUsersForm">
+      <form action="{{ postUrl }}" method="post">
         <input type="hidden" name="email" value="{{ email }}">
         <div class="govuk-button-group">
           {{ govukButton({
