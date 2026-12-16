@@ -23,6 +23,14 @@
     );
 
     app.post(
+      '/electoral-register/local-authority/:laCode/edit-users/add-email',
+      'electoral-register.local-authority.edit-users.add-email.post',
+      auth.verify,
+      isBureauManager,
+      controller.postAddEmail(app),
+    );
+
+    app.post(
       '/electoral-register/local-authority/:laCode/edit-users/change',
       'electoral-register.local-authority.change-users.post',
       auth.verify,

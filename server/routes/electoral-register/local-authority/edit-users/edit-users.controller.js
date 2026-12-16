@@ -2,7 +2,9 @@
   'use strict';
 
   const _ = require('lodash');
+  const { validate } = require('validate.js');
   const { makeManualError } = require('../../../../lib/mod-utils');
+  const validator = require('../../../../config/validation/electoral-register');
   const {
     localAuthorityInfoDAO,
     editLaUsersDAO,
@@ -39,6 +41,9 @@
       removeEmails,
       cancelUrl: app.namedRoutes.build('electoral-register.local-authority.get', { laCode }),
       tmpBody,
+      addEmailUrl: app.namedRoutes.build('electoral-register.local-authority.edit-users.add-email.post', {
+        laCode,
+      }),
       postUrl: app.namedRoutes.build('electoral-register.local-authority.edit-users.post', { laCode }),
       resendInvitationUrl: app.namedRoutes.build(
         'electoral-register.local-authority.resend-invitation.get',
@@ -50,6 +55,45 @@
         items: tmpErrors,
       },
     });
+  };
+
+  module.exports.postAddEmail = (app) => async (req, res) => {
+    const { laCode } = req.params;
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const addEmails = [].concat(req.body.addEmails || []);
+    const removeEmails = [].concat(req.body.removeEmails || []);
+
+    req.session[`editLaEmailAddresses-${laCode}`] = { addEmails, removeEmails };
+
+    const validatorResult = validate({ email }, validator.addLocalAuthorityUser());
+
+    if (validatorResult) {
+      req.session.errors = validatorResult;
+      req.session.formFields = { email };
+
+      return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
+    }
+
+    const localAuthorityInfo = await getLocalAuthorityInfo(app, req, laCode);
+    const existingUser = localAuthorityInfo?.users.find(
+      (user) => user.email.toLowerCase() === email,
+    );
+    const pendingAddition = addEmails.some((item) => item.toLowerCase() === email);
+
+    if (pendingAddition || (existingUser && !removeEmails.includes(existingUser.email))) {
+      req.session.errors = makeManualError('email', 'This email address is already on the list');
+      req.session.formFields = { email };
+
+      return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
+    }
+
+    if (existingUser) {
+      req.session[`editLaEmailAddresses-${laCode}`].removeEmails = removeEmails.filter((item) => item !== existingUser.email);
+    } else {
+      req.session[`editLaEmailAddresses-${laCode}`].addEmails.push(email);
+    }
+
+    return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
   };
 
   module.exports.postEditUsers = (app) => async (req, res) => {

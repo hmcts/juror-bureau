@@ -11,8 +11,8 @@
 {% block page_title %}{{ serviceName }} - Electoral register management - Local authority - edit users{% endblock %}
 {% block page_identifier %}Electoral register management - Local authority - edit users{% endblock %}
 
-{% if errors.items["notes"] %}
-  {% set notesError = {"text": errors.items['notes'][0].details} %}
+{% if errors.items["email"] %}
+  {% set emailError = {"text": errors.items['email'][0].details} %}
 {% endif %}
 
 {%
@@ -27,8 +27,6 @@
 {% block content %}
 
   {% include "includes/errors.njk" %} 
-
-  <div id="laUserClientError"></div>
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
@@ -75,6 +73,13 @@
 
       <form action="{{ addEmailUrl }}" method="post" id="addLaUserForm" novalidate>
 
+        {% for email in addEmails %}
+          <input type="hidden" name="addEmails" value="{{ email }}">
+        {% endfor %}
+        {% for email in removeEmails %}
+          <input type="hidden" name="removeEmails" value="{{ email }}">
+        {% endfor %}
+
         {{ govukInput({
           label: {
             text: "Add a user",
@@ -88,7 +93,9 @@
           name: "email",
           type: "email",
           autocomplete: "email",
-          spellcheck: false
+          spellcheck: false,
+          value: tmpBody.email,
+          errorMessage: emailError
         }) }}
 
         {{ govukButton({
