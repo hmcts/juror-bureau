@@ -24,6 +24,18 @@
   }
 %}
 
+{% block containerStart %}
+  {% if bannerMessage %}
+    {{ mojAlert({
+      variant: "success",
+      text: bannerMessage | safe,
+      iconFallbackText: "Success",
+      dismissible: true,
+      classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-0"
+    }) }}
+  {% endif %}
+{% endblock %}
+
 {% block content %}
 
   {% include "includes/errors.njk" %} 

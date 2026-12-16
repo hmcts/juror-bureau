@@ -16,9 +16,11 @@
 
     const tmpErrors = _.clone(req.session.errors);
     const tmpBody = _.clone(req.session.formFields);
+    const bannerMessage = req.session.bannerMessage;
     const pendingEdits = _.clone(req.session[`editLaEmailAddresses-${laCode}`]) || {};
     delete req.session.errors;
     delete req.session.formFields;
+    delete req.session.bannerMessage;
     delete req.session[`editLaEmailAddresses-${laCode}`];
 
     const localAuthorityInfo = await getLocalAuthorityInfo(app, req, laCode);
@@ -39,6 +41,7 @@
       localAuthorityInfo,
       addEmails,
       removeEmails,
+      bannerMessage,
       cancelUrl: app.namedRoutes.build('electoral-register.local-authority.get', { laCode }),
       tmpBody,
       addEmailUrl: app.namedRoutes.build('electoral-register.local-authority.edit-users.add-email.post', {
@@ -92,6 +95,9 @@
     } else {
       req.session[`editLaEmailAddresses-${laCode}`].addEmails.push(email);
     }
+
+    req.session.bannerMessage = `<span class="govuk-body govuk-!-font-weight-bold">Email address added</span>`
+      + `<br>${email} has been added to the list. Save your changes to send the sign-up invitation.`;
 
     return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
   };
