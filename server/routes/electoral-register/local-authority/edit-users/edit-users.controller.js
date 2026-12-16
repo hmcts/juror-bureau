@@ -141,6 +141,9 @@
       }
     }
 
+    console.log('Add Emails Status:', addEmailsStatus);
+    console.log('Remove Emails Status:', removeEmailsStatus);
+
     const addedCount = addEmailsStatus.success.length;
     const addFailedCount = addEmailsStatus.failed.length;
     const removedCount = removeEmailsStatus.success.length;
@@ -153,23 +156,23 @@
         req.session.bannerMessage += ` ${addedCount} sign-up invitation${addedCount > 1 ? 's' : ''} sent.`;
       }
 
-      if (addFailedCount) {
-        req.session.errors = makeManualError(
-          'users',
-          ` ${addFailedCount} sign-up invitation${addFailedCount > 1 ? 's' : ''} failed to be sent.`,
-        );
-      }
-
       if (removedCount) {
         req.session.bannerMessage += ` ${removedCount} user${removedCount > 1 ? 's' : ''} removed.`;
       }
+    }
 
-      if (removeFailedCount) {
-        req.session.errors = makeManualError(
-          'users',
-          ` ${removeFailedCount} user${removeFailedCount > 1 ? 's' : ''} failed to be removed.`,
-        );
-      }
+    if (addFailedCount) {
+      req.session.errors = makeManualError(
+        'users',
+        ` ${addFailedCount} sign-up invitation${addFailedCount > 1 ? 's' : ''} failed to be sent.`,
+      );
+    }
+
+    if (removeFailedCount) {
+      req.session.errors = makeManualError(
+        'users',
+        ` ${removeFailedCount} user${removeFailedCount > 1 ? 's' : ''} failed to be removed.`,
+      );
     }
 
     return res.redirect(app.namedRoutes.build('electoral-register.local-authority.get', { laCode }));

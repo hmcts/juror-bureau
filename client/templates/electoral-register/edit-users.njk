@@ -68,7 +68,7 @@
         {% endfor %}
       </dl>
 
-      <form action="{{ addEmailUrl }}" method="post" id="addLaUserForm">
+      <form action="{{ addEmailUrl }}" method="post" id="addLaUserForm" novalidate>
 
         {{ govukInput({
           label: {
@@ -80,7 +80,10 @@
             text: "Enter their email address."
           },
           id: "email",
-          name: "email"
+          name: "email",
+          type: "email",
+          autocomplete: "email",
+          spellcheck: false
         }) }}
 
         {{ govukButton({

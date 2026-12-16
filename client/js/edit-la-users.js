@@ -54,7 +54,7 @@
       return;
     }
 
-    if (emailInput.validity.typeMismatch || email.length > 254) {
+    if (!emailInput.validity.valid || email.length > 254) {
       showError('Enter an email address in the correct format, like name@example.gov.uk');
       return;
     }
@@ -103,7 +103,7 @@
     actions.className = 'govuk-summary-list__actions';
 
     const removeButton = document.createElement('a');
-    removeButton.className = 'govuk-link';
+    removeButton.className = 'govuk-link govuk-link--no-visited-state';
     removeButton.href = '#';
     removeButton.append('Remove');
 
