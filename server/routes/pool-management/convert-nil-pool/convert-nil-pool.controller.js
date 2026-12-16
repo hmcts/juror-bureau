@@ -4,7 +4,6 @@
   const _ = require('lodash')
   const fetchCourtDeferrals = require('../../../objects/request-pool').fetchCourtDeferrals
   const dateFilter = require('../../../components/filters').dateFilter
-  const validate = require('validate.js')
   const nilPoolConvertObj = require('../../../objects/nil-pool').nilPoolConvert;
   const { poolSummaryObject } = require('../../../objects/pool-summary');
 
@@ -131,7 +130,7 @@
       req.session.poolDetails.numberOfJurorsRequired = tmpPoolDetails.numberOfJurorsRequired;
       req.session.poolDetails.numberOfCourtDeferrals = tmpPoolDetails.numberOfCourtDeferrals;
 
-      validatorResult = validate(req.body, require('../../../config/validation/request-pool').poolDetails(req));
+      validatorResult = require('../../../config/validation/joi-validators/request-pool').poolDetails(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;
@@ -181,8 +180,8 @@
     return function(req, res) {
       var validatorResult;
 
-      validatorResult = validate(req.body, require('../../../config/validation/request-pool')
-        .numberOfDeferrals(req));
+      validatorResult = require('../../../config/validation/joi-validators/request-pool')
+        .numberOfDeferrals(req.body, req.session.poolDetails.courtDeferralsAvailable);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;

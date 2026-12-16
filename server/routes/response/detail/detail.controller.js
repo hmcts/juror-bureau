@@ -2,7 +2,6 @@
   'use strict';
 
   const moment = require('moment');
-  const validate = require('validate.js');
   const _ = require('lodash');
   const pdfMake = require('pdfmake');
   const modUtils = require('../../../lib/mod-utils');
@@ -18,6 +17,8 @@
   const { courtLocationsFromPostcodeObj } = require('../../../objects/court-location.js');
   const { resolveCatchmentResponse, getDigitalAddressDetails } = require('../../summons-management/summons-management.controller.js');
   const { updateStatusDAO } = require('../../../objects');
+  const respondedValidator = require('../../../config/validation/joi-validators/responded');
+  const awaitingInformationValidator = require('../../../config/validation/joi-validators/awaiting-information');
 
   module.exports.index = (app) => async (req, res) => {
     const { id } = req.params;
@@ -699,7 +700,7 @@
     delete req.session.errors;
     delete req.session.formFields;
 
-    const validatorResult = validate(req.body, require('../../../config/validation/responded.js')(req));
+    const validatorResult = respondedValidator(req.body);
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
       req.session.formFields = req.body;
@@ -795,7 +796,7 @@
     }
 
     // Validate input
-    const validatorResult = validate(req.body, require('../../../config/validation/awaiting-information.js')(req));
+    const validatorResult = awaitingInformationValidator(req.body, req.session.hasModAccess);
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
       req.session.formFields = req.body;

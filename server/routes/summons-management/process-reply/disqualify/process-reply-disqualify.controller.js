@@ -2,8 +2,7 @@
   'use strict';
 
   const _ = require('lodash');
-  const validate = require('validate.js');
-  const disqualifyValidator = require('../../../../config/validation/disqualify-mod');
+  const disqualifyValidator = require('../../../../config/validation/joi-validators/disqualify-mod');
   const getDisqualificationReasons = require('../../../../objects/disqualify-mod').getDisqualificationReasons;
   const disqualifyJuror = require('../../../../objects/disqualify-mod').disqualifyJuror;
   const { flowLetterGet, flowLetterPost } = require('../../../../lib/flowLetter');
@@ -73,7 +72,7 @@
       type: req.params['type'],
     };
 
-    const validatorResult = validate(req.body, disqualifyValidator());
+    const validatorResult = disqualifyValidator(req.body);
 
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;

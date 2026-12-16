@@ -2,7 +2,6 @@
   'use strict';
 
   var _ = require('lodash')
-    , validate = require('validate.js')
     , modUtils = require('../../../lib/mod-utils')
     , filters = require('../../../components/filters')
     , nilPoolCheck = require('../../../objects/nil-pool').nilPoolCheck
@@ -105,7 +104,7 @@
           return res.redirect(app.namedRoutes.build('pool-management.get'));
         };
 
-      validatorResult = validate(req.body, require('../../../config/validation/request-pool').poolType(req));
+      validatorResult = require('../../../config/validation/joi-validators/request-pool').poolType(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;
@@ -168,7 +167,8 @@
           res.redirect(app.namedRoutes.build('nil-pool.change-court.get'));
         };
 
-      validatorResult = validate(req.body, require('../../../config/validation/request-pool').courtNameOrLocation(req));
+      validatorResult = require('../../../config/validation/joi-validators/request-pool')
+        .courtNameOrLocation(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;
@@ -220,7 +220,7 @@
       var tmpBody = req.body
         , validatorResult;
 
-      validatorResult = validate(req.body, require('../../../config/validation/request-pool.js').validateDate());
+      validatorResult = require('../../../config/validation/joi-validators/request-pool').validateDate(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;

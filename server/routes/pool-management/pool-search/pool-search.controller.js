@@ -5,9 +5,8 @@
     , urljoin = require('url-join')
     , searchPoolObj = require('../../../objects/pool-search.js').poolSearchObject
     , fetchCourts = require('../../../objects/request-pool').fetchCourts
-    , searchValidator = require('../../../config/validation/pool-search')
+    , searchValidator = require('../../../config/validation/joi-validators/pool-search')
     , modUtils = require('../../../lib/mod-utils')
-    , validate = require('validate.js')
     , isCourtUser = require('../../../components/auth/user-type.js').isCourtUser
     , dateFilter = require('../../../components/filters').dateFilter;
 
@@ -188,7 +187,7 @@
         || req.body.poolNumber.toString().length > 9
         || isNaN(req.body.poolNumber)
       ) {
-        validatorResult = validate(req.body, searchValidator());
+        validatorResult = searchValidator(req.body);
 
         if (typeof validatorResult !== 'undefined') {
           req.session.errors = validatorResult;

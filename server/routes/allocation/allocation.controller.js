@@ -3,8 +3,7 @@
 
   const _ = require('lodash');
   const backlogObj = require('../../objects/backlog').object;
-  const validate = require('validate.js');
-  const assignRepliesValidator = require('../../config/validation/allocation');
+  const assignRepliesValidator = require('../../config/validation/joi-validators/allocation');
 
   module.exports.index = (app) => async (req, res) => {
     let totals = {
@@ -67,7 +66,7 @@
     delete req.session.errors;
     delete req.session.formFields;
 
-    const validatorResult = validate(req.body, assignRepliesValidator());
+    const validatorResult = assignRepliesValidator(req.body);
     if (validatorResult) {
       if (req.body.selectedstaff) {
         req.body.selectedStaffMembers = Array.isArray(req.body.selectedstaff)

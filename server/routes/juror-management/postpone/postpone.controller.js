@@ -2,10 +2,9 @@
   'use strict';
 
   const _ = require('lodash');
-  const validate = require('validate.js');
   const postponeObj = require('../../../objects/postpone').postponeObject;
   const availablePoolsObj = require('../../../objects/pool-management').deferralMaintenance.availablePools;
-  const postponeValidator = require('../../../config/validation/postpone');
+  const postponeValidator = require('../../../config/validation/joi-validators/postpone');
   const validateMovementObj = require('../../../objects/pool-management').validateMovement;
   const moment = require('moment');
   const modUtils = require('../../../lib/mod-utils');
@@ -141,7 +140,7 @@
           jurorNumber: req.params['jurorNumber'],
         });
       }
-      const validatorResult = validate(req.body, postponeValidator.postponeDate(originalDate));
+      const validatorResult = postponeValidator.postponeDate(req.body, originalDate);
 
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
@@ -155,7 +154,7 @@
 
   module.exports.postPostponeDateDeferralMaintenance = function(app) {
     return function(req, res) {
-      const validatorResult = validate(req.body, postponeValidator.postponeDate(req.session.originalDate));
+      const validatorResult = postponeValidator.postponeDate(req.body, req.session.originalDate);
 
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
@@ -381,7 +380,7 @@
       };
 
       if (typeof req.body.sendToDeferralMaintence === 'undefined') {
-       const validatorResult = validate(req.body, postponeValidator.postponePool());
+       const validatorResult = postponeValidator.postponePool(req.body);
         if (typeof validatorResult !== 'undefined') {
           req.session.errors = validatorResult;
           req.session.formFields = req.body;
@@ -457,7 +456,7 @@
       const jurorNumbers = req.session.selectedDeferralJurors.map(juror => juror.jurorNumber);
 
       if (typeof req.body.sendToDeferralMaintence === 'undefined') {
-        validatorResult = validate(req.body, postponeValidator.postponePool());
+        validatorResult = postponeValidator.postponePool(req.body);
         if (typeof validatorResult !== 'undefined') {
           req.session.errors = validatorResult;
           req.session.formFields = req.body;

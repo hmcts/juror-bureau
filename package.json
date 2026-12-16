@@ -21,6 +21,7 @@
     "test:a11y": "echo TODO: a11y",
     "test:smoke": "echo TODO: smoke",
     "test:functional": "echo TODO: functional",
+    "test:validation": "mocha --require ./mocha.conf.js \"server/config/validation/joi-validators/tests/**/*.spec.js\"",
     "cichecks": "echo TODO: cichecks",
     "fortifyScan": "./fortify/gradlew -p ./fortify fortifyScan"
   },
@@ -47,6 +48,7 @@
     "fs-extra": "^11.4.1",
     "govuk-frontend": "^6.6.0",
     "helmet": "^8.3.0",
+    "joi": "^18.3.2",
     "jsonwebtoken": "^9.0.3",
     "lodash": "^4.18.1",
     "method-override": "^3.0.0",
@@ -71,6 +73,7 @@
     "eslint": "^10.13.0",
     "html-webpack-plugin": "^5.6.8",
     "mini-css-extract-plugin": "^2.10.2",
+    "mocha": "^12.0.3",
     "nodemon": "^3.1.14",
     "postcss": "^8.5.32",
     "sass": "^1.107.0",
