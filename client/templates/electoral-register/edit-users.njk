@@ -25,15 +25,28 @@
 %}
 
 {% block containerStart %}
-  {% if bannerMessage %}
+  <div id="editUsersSuccessBanner">
+    {% if bannerMessage %}
+      {{ mojAlert({
+        variant: "success",
+        text: bannerMessage | safe,
+        iconFallbackText: "Success",
+        dismissible: true,
+        classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-0"
+      }) }}
+    {% endif %}
+  </div>
+
+  <template id="removedEmailSuccessBanner">
     {{ mojAlert({
       variant: "success",
-      text: bannerMessage | safe,
+      html: '<span class="govuk-body govuk-!-font-weight-bold">Email address removed</span><br><span data-removed-email></span> has been removed from the list. Save your changes to update portal access.',
       iconFallbackText: "Success",
       dismissible: true,
+      role: "alert",
       classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-0"
     }) }}
-  {% endif %}
+  </template>
 {% endblock %}
 
 {% block content %}
