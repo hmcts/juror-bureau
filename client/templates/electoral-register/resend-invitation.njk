@@ -21,9 +21,10 @@
       <h1 class="govuk-heading-l govuk-!-margin-bottom-6">Resend sign-up invitation</h1>
 
       <p class="govuk-body">Send a new invitation to {{ email }} for {{ localAuthorityInfo.localAuthorityName }}.</p>
-      <p class="govuk-body">The previous invitation link will be replaced</p>
+      <p class="govuk-body">The previous invitation link will be replaced.</p>
 
       <form action="{{ postUrl }}" method="post" id="addLaUsersForm">
+        <input type="hidden" name="email" value="{{ email }}">
         <div class="govuk-button-group">
           {{ govukButton({
             text: "Send invitation",

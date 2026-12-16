@@ -187,7 +187,6 @@
       return res.redirect(app.namedRoutes.build('electoral-register.local-authority.edit-users.get', { laCode }));
     }
 
-    req.session.resendInviteEmail = email;
 
     return res.render('electoral-register/resend-invitation.njk', {
       localAuthorityInfo,
@@ -199,12 +198,10 @@
 
   module.exports.postResendInivitationEmail = (app) => async (req, res) => {
     const { laCode } = req.params;
-    const email = req.session.resendInviteEmail;
-    delete req.session.resendInviteEmail;
+    const { email } = req.body;
 
-    let response;
     try {
-      response = await resendLaUserInvite.post(req, laCode, { email });
+      await resendLaUserInvite.post(req, laCode, { email });
     } catch (err) {
       app.logger.crit('Error resending sign-up invitation', {
         laCode,
@@ -214,8 +211,6 @@
       req.session.errors = makeManualError('users', 'Failed to resend sign-up invitation.');
       return res.redirect(app.namedRoutes.build('electoral-register.local-authority.get', { laCode }));
     }
-
-    console.log(response);
 
     req.session.bannerMessage = `Sign-up invitation resent to ${email}.`;
     return res.redirect(app.namedRoutes.build('electoral-register.local-authority.get', { laCode }));

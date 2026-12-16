@@ -17,10 +17,9 @@
 
 {%
   set displayStatuses = {
-    ACTIVE: "Active",
+    ACCEPTED: "Active",
     PENDING_ACCEPTANCE: "Invitation sent · awaiting sign-up",
-    REMOVED: "Removed",
-    UNKNOWN: "Active"
+    UNKNOWN: "Unknown"
   }
 %}
 
@@ -61,7 +60,7 @@
                   </li>
                 {% endif %}
                 <li class="govuk-summary-list__actions-list-item">
-                  <a class="govuk-link" href="#" data-remove-la-user>Remove<span class="govuk-visually-hidden"> user</span></a>
+                  <a class="govuk-link govuk-link--no-visited-state" href="#" data-remove-la-user>Remove<span class="govuk-visually-hidden"> user</span></a>
                 </li>
               </ul>
             </dd>
