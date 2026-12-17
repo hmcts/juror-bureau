@@ -3,6 +3,7 @@
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 {% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
 {% from "moj/components/timeline/macro.njk" import mojTimeline %}
 {% from "moj/components/alert/macro.njk" import mojAlert %}
 
@@ -153,16 +154,29 @@
           <h2 class="govuk-summary-card__title">
             Users with portal access
           </h2>
+          <ul class="govuk-summary-card__actions">
+            <li class="govuk-summary-card__action">
+              <a class="govuk-link" href="{{ actionRoutes.editUsers }}">Change</a>
+            </li>
+          </ul>
         </div>
         <div class="govuk-summary-card__content">
           <dl class="govuk-summary-list">
-            {% for user in localAuthorityInfo.emailAddresses %}
+            {% for user in localAuthorityInfo.users %}
               <div class="govuk-summary-list__row">
                 <dd class="govuk-summary-list__value">
-                  <a class="govuk-body govuk-link govuk-link--no-visited-state" href="mailto:{{ user }}">
-                    {{ user }}
+                  <a class="govuk-body govuk-link govuk-link--no-visited-state" href="mailto:{{ user.email }}">
+                    {{ user.email }}
                   </a>
                 </dd>
+                {% if user.status == 'PENDING_ACCEPTANCE' %}
+                  <dd class="govuk-summary-list__actions">
+                    {{govukTag({
+                      text: "Invitation sent",
+                      classes: "govuk-tag--yellow"
+                    })}}
+                  </dd>
+                {% endif %}
               </div>
             {% endfor %}
           </dl>
