@@ -3,10 +3,9 @@
 
   const _ = require('lodash')
   const modUtils = require('../../../lib/mod-utils')
-  const validate = require('validate.js')
-  const selectCourtValidator = require('../../../config/validation/request-pool').coronerPoolSelectCourt
-  const poolDetailsValidator = require('../../../config/validation/request-pool').coronerPoolDetails
-  const coronerPoolPostcodes = require('../../../config/validation/request-pool').coronerPoolPostcodes
+  const selectCourtValidator = require('../../../config/validation/joi-validators/request-pool').coronerPoolSelectCourt
+  const poolDetailsValidator = require('../../../config/validation/joi-validators/request-pool').coronerPoolDetails
+  const coronerPoolPostcodes = require('../../../config/validation/joi-validators/request-pool').coronerPoolPostcodes
   const dateFilter = require('../../../components/filters').dateFilter
   const postCodesObject = require('../../../objects/postcodes').postCodesObject
   const poolObj = require('../../../objects/request-pool')
@@ -94,7 +93,7 @@
         req.session.coronerCourt.jurorsRequested = req.body.jurorsRequested;
       }
 
-      validatorResult = validate(req.body, selectCourtValidator());
+      validatorResult = selectCourtValidator(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;
@@ -155,7 +154,7 @@
         }
       }
 
-      validatorResult = validate(req.body, poolDetailsValidator());
+      validatorResult = poolDetailsValidator(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;
@@ -256,15 +255,11 @@
             req.session.coronerPostcodes = response.courtCatchmentSummaryItems;
 
             if (tmpErrors) {
-              tmpErrors.coronerPostcodes[0].fields.forEach(function(element, index) {
-                if (element === 'limit_exceeded') {
-                  maxExceededError = {
-                    text: tmpErrors.coronerPostcodes[0].summary[index],
-                  };
+              Object.entries(tmpErrors).forEach(function([field, messages]) {
+                if (field === 'limitExceeded' || field === 'postcodesList') {
+                  maxExceededError = { text: messages[0].details };
                 } else {
-                  fieldErrorMessages[element] = {
-                    text: tmpErrors.coronerPostcodes[0].summary[index],
-                  };
+                  fieldErrorMessages[field] = { text: messages[0].details };
                 }
               });
             }
@@ -281,7 +276,7 @@
             errors: {
               title: 'There is a problem',
               count: typeof tmpErrors !== 'undefined' ? Object.keys(tmpErrors).length : 0,
-              items: (tmpErrors) ? tmpErrors.coronerPostcodes : null,
+              items: tmpErrors,
             },
             fieldErrorMessages: fieldErrorMessages,
             maxExceededError: maxExceededError,
@@ -344,10 +339,10 @@
           const message = 'Not enough eligible jurors found to create a pool';
 
           req.session.errors = {
-            coronerPostcodes: [{
-              summary: [message],
-              details: [message],
-              fields: ['postcodesList'],
+            postcodesList: [{
+              summary: message,
+              details: message,
+              summaryLink: 'postcodesList',
             }],
           };
 
@@ -364,9 +359,12 @@
       }
       const payload = buildPayload(req.body)
 
-      const validatorResult = validate(req.body, coronerPoolPostcodes(
-        req.session.coronerPostcodes, payload.postcodeAndNumbers, req.session.coronerCourt.totalAdded
-      ));
+      const validatorResult = coronerPoolPostcodes(
+        req.body,
+        req.session.coronerPostcodes,
+        payload.postcodeAndNumbers,
+        req.session.coronerCourt.totalAdded,
+      );
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;

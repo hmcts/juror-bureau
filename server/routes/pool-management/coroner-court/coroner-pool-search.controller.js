@@ -4,8 +4,7 @@ const _ = require('lodash');
 const { constants, transformCourtNames, paginationBuilder } = require('../../../lib/mod-utils');
 const { searchCoronerPoolsDAO, fetchAllCourtsDAO } = require('../../../objects');
 const { Logger } = require('../../../components/logger');
-const validate = require('validate.js');
-const coronerPoolSearchValidation = require('../../../config/validation/coroner-pool-search');
+const coronerPoolSearchValidation = require('../../../config/validation/joi-validators/coroner-pool-search');
 
 module.exports.getSearchPools = function(app) {
   return async function(req, res) {
@@ -93,7 +92,7 @@ module.exports.getSearchPools = function(app) {
 module.exports.postSearchPools = function(app) {
   return function(req, res) {
     const coronerSearchUrl = app.namedRoutes.build('coroner-pool.search.get');
-    const validationResults = validate(req.body, coronerPoolSearchValidation(req.body));
+    const validationResults = coronerPoolSearchValidation(req.body);
 
     if (validationResults) {
       req.session.errors = _.clone(validationResults);

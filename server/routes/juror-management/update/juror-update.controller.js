@@ -13,7 +13,10 @@
   const { systemCodesDAO, markAsUndeliverableDAO, markAsSummonedDAO } = require('../../../objects');
   const moment = require('moment');
   const { deferralPoolsObject, changeDeferralObject } = require('../../../objects/deferral-mod');
-  const { deferralReasonAndDecision, deferralDateAndPool } = require('../../../config/validation/deferral-mod');
+  const {
+    deferralReasonAndDecision,
+    deferralDateAndPool,
+  } = require('../../../config/validation/joi-validators/deferral-mod');
   const { flowLetterGet, flowLetterPost } = require('../../../lib/flowLetter');
   const { makeManualError, validateQueryParam } = require('../../../lib/mod-utils');
 
@@ -248,7 +251,12 @@
 
     const maxDate = moment(hearingDate, 'DD/MM/YYYY').add(1, 'y').add(1, 'd').format('YYYY-MM-DD');
 
-    const validatorResult = validate(req.body, deferralReasonAndDecision(req.body, dateFilter(hearingDate, 'DD/MM/YYYY', 'yyyy-MM-DD'), maxDate, isManager(req)));
+    const validatorResult = deferralReasonAndDecision(
+      req.body,
+      dateFilter(hearingDate, 'DD/MM/YYYY', 'yyyy-MM-DD'),
+      maxDate,
+      isManager(req),
+    );
 
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
@@ -457,7 +465,7 @@
   }
 
   module.exports.postDeferralPools = (app) => async (req, res) => {
-    let validatorResult = validate(req.body, deferralDateAndPool());
+    let validatorResult = deferralDateAndPool(req.body);
 
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;

@@ -1,9 +1,40 @@
-;(function(){
+;(function () {
   'use strict';
   const moment = require('moment');
   const { validate } = require('validate.js');
   const datePicker = require('./date-picker');
   const validateDateInitial = datePicker.parseDate;
+
+  require('./common-email-address');
+
+  module.exports.addLocalAuthorityUser = () => {
+    const formatMessage = 'Enter an email address in the correct format, like name@example.gov.uk';
+
+    return {
+      email: {
+        presence: {
+          allowEmpty: false,
+          message: {
+            summary: 'Enter an email address',
+            details: 'Enter an email address',
+          },
+        },
+        length: {
+          maximum: 254,
+          message: {
+            summary: formatMessage,
+            details: formatMessage,
+          },
+        },
+        commonEmailAddress: {
+          required: false,
+          messageMap: {
+            email: formatMessage,
+          },
+        },
+      },
+    };
+  };
 
   module.exports.setDeadlineDate = () => {
     return {
@@ -65,7 +96,7 @@
     };
   };
 
-  validate.validators.setDeadlineDatePicker = function(value, options, key, attributes) {
+  validate.validators.setDeadlineDatePicker = function (value) {
     const dateRegex = /[^0-9\/]+/;
     const tmpErrors = [];
     const dateInitial = validateDateInitial(value);

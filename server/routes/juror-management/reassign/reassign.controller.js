@@ -2,9 +2,8 @@
   'use strict';
 
   var _ = require('lodash')
-    , validate = require('validate.js')
     , requestObj = require('../../../objects/pool-management').reassignJurors
-    , validator = require('../../../config/validation/pool-management').deferralMaintenance
+    , validator = require('../../../config/validation/joi-validators/pool-management').deferralMaintenance
     , modUtils = require('../../../lib/mod-utils')
     , capitalizeFully = require('../../../components/filters').capitalizeFully
     , requestCourtsObj = require('../../../objects/request-pool').fetchCourts
@@ -292,7 +291,7 @@
       let validatorResult;
       let validationPayload;
 
-      validatorResult = validate(req.body, validator.selectedActivePool());
+      validatorResult = validator.selectedActivePool(req.body);
 
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
