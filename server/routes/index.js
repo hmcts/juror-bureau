@@ -27,8 +27,8 @@
     require('./response/detail')(app);
     require('./search')(app);
     require('./staff')(app);
-    require('./dashboard')(app);
-    require('./dashboard/deferral-excusal')(app);
+    //require('./dashboard')(app);
+    //require('./dashboard/deferral-excusal')(app);
 
     // because of the order that routes are registered we need to have a check before any new routes are visited
     // when a user tries to access any of the new features, this "middleware" will run and check if they have access
