@@ -44,6 +44,7 @@
     {{ url('juror-record.details-edit.get', { jurorNumber: juror.commonDetails.jurorNumber }) }}
   {% endset %}
 
+  {% include "../_partials/reasonable-adjustments-banner.njk" %}
   {% include "../_partials/heading.njk" %}
 
   <div class="mod-juror-record__title govuk-body">
