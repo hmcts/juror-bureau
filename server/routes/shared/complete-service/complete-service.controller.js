@@ -6,6 +6,7 @@
   const completeServiceValidator = require('../../../config/validation/complete-service');
   const { completeService } = require('../../../objects/complete-service');
   const { makeDate, dateFilter, capitalizeFully } = require('../../../components/filters');
+  const { validateQueryParam } = require('../../../lib/mod-utils');
   const { record } = require('../../../objects/juror-record');
 
 
@@ -132,18 +133,34 @@
       });
     } else if (typeof req.params.jurorNumber !== 'undefined') {
       if (req.url.includes('reporting')) {
+        let completeServiceLastDateParamValue;
 
-        const encodedCompleteServiceLastDate = req.session.completeServiceLastDate ? encodeURIComponent(req.session.completeServiceLastDate) : '';
+        if (req.session.completeServiceLastDate) {
+          completeServiceLastDateParamValue = validateQueryParam(
+            req,
+            res,
+            `?date=${req.session.completeServiceLastDate}`,
+            { dateFormat: 'YYYY-MM-DD' }
+          );
+
+          if (!completeServiceLastDateParamValue) {
+            return;
+          }
+        }
+
+        const lastAttendanceDateQuery = completeServiceLastDateParamValue
+          ? `?lastAttendanceDate=${completeServiceLastDateParamValue}`
+          : '';
 
         failValidationUrl = app.namedRoutes.build('reports.incomplete-service.complete.get', {
           jurorNumber: req.params.jurorNumber,
-        }) + `${encodedCompleteServiceLastDate ? `?lastAttendanceDate=${encodedCompleteServiceLastDate}` : ''}`;
+        }) + lastAttendanceDateQuery;
         successUrl = app.namedRoutes.build('reports.incomplete-service.report.get', {
           filter: req.session.reportSearch,
         });
         errorUrl = app.namedRoutes.build('reports.incomplete-service.complete.get', {
           jurorNumber: req.params.jurorNumber,
-        }) + `${encodedCompleteServiceLastDate ? `?lastAttendanceDate=${encodedCompleteServiceLastDate}` : ''}`;
+        }) + lastAttendanceDateQuery;
       } else {
         failValidationUrl = app.namedRoutes.build('juror.update.complete-service.get', {
           jurorNumber: req.params.jurorNumber,

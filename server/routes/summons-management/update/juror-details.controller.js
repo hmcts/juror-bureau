@@ -9,8 +9,7 @@
   const summonsUpdate = require('../../../objects/summons-management').summonsUpdate;
   const { changeName: fixNameObj } = require('../../../objects/juror-record');
   const dateFilter = require('../../../components/filters').dateFilter;
-  const validate = require('validate.js');
-  const validator = require('../../../config/validation/paper-reply');
+  const validator = require('../../../config/validation/joi-validators/paper-reply');
   const { hasBeenModified, generalError } = require('./summons-update-common');
   const { isCourtUser, isTeamLeader } = require('../../../components/auth/user-type');
 
@@ -283,7 +282,7 @@
       'summons.update-details.get' :
       'summons.update-details-digital.get';
 
-    const validatorResult = validate(req.body, validator.jurorDetails());
+    const validatorResult = validator.jurorDetails(req.body);
 
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
@@ -318,7 +317,7 @@
     payload.thirdParty = {};
     // build thirdParty Object if any detail in the relationship field
     if (req.body.thirdPartyEnabled === 'yes') {
-      const validatorResult = validate(req.body, validator.thirdParty());
+      const validatorResult = validator.thirdParty(req.body);
 
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
@@ -526,7 +525,7 @@
 
   module.exports.postEditName = (app) => (req, res) => {
     const { id, type } = req.params;
-    const validatorResult = validate(req.body, validator.jurorName());
+    const validatorResult = validator.jurorName(req.body);
     let { action } = req.query;
     const title = req.body.title.trim();
     const firstName = req.body.firstName.trim();
@@ -614,7 +613,7 @@
 
   module.exports.postEditAddress = (app) => async (req, res) => {
     const { id, type } = req.params;
-    const validatorResult = validate(req.body, validator.jurorAddress());
+    const validatorResult = validator.jurorAddress(req.body);
     const redirectPath = type === 'paper' ?
       'summons.update-details.get' :
       'summons.update-details-digital.get';

@@ -4,8 +4,7 @@
   const _ = require('lodash');
   const paperReplyObj = require('../../../objects/paper-reply').paperReplyObject;
   const summonsUpdate = require('../../../objects/summons-management').summonsUpdate;
-  const validate = require('validate.js');
-  const validator = require('../../../config/validation/paper-reply').cjsEmployment;
+  const validator = require('../../../config/validation/joi-validators/paper-reply').cjsEmployment;
   const { hasBeenModified, generalError } = require('./summons-update-common');
 
   module.exports.get = (app) => async (req, res) =>{
@@ -53,7 +52,7 @@
     const payload = req.body.cjsEmploymentResponse === 'yes'
       ? prepareEmployments(req.body) : null;
 
-    const validatorResult = validate(req.body, validator());
+    const validatorResult = validator(req.body);
 
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;

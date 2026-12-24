@@ -3,8 +3,7 @@
 
   var _ = require('lodash')
     , urljoin = require('url-join')
-    , validate = require('validate.js')
-    , validator = require('../../../config/validation/request-pool')
+    , validator = require('../../../config/validation/joi-validators/request-pool')
     , modUtils = require('../../../lib/mod-utils')
     , fetchCourts = require('../../../objects/request-pool').fetchCourts
     , summoningProgressObject = require('../../../objects/summoning-progress').summoningProgressObject;
@@ -102,7 +101,7 @@
       query.courtNameOrLocation = query.locCode;
     }
 
-    let validatorResult = validate(query, validator.poolTypeAndCourtNameOrLocation(query));
+    let validatorResult = validator.poolTypeAndCourtNameOrLocation(query);
 
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;

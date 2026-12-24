@@ -25,6 +25,7 @@ const clientJs = [
   'loading-spinner.js',
   'reinstate-jurors.js',
   'electoral-register.js',
+  'edit-la-users.js',
 ];
 
 const copyClientCode = new CopyWebpackPlugin({

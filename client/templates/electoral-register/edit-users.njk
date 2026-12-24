@@ -1,0 +1,160 @@
+{% extends "layouts/default.njk" %}
+
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "includes/csrf.njk" import csrfProtection %}
+
+{% set currentApp = "Electoral register management" %}
+
+{% block page_title %}{{ serviceName }} - Electoral register management - Local authority - edit users{% endblock %}
+{% block page_identifier %}Electoral register management - Local authority - edit users{% endblock %}
+
+{% if errors.items["email"] %}
+  {% set emailError = {"text": errors.items['email'][0].details} %}
+{% endif %}
+
+{%
+  set displayStatuses = {
+    ACCEPTED: "Active",
+    PENDING_ACCEPTANCE: "Invitation sent · awaiting sign-up",
+    NEW: "New · invitation will be sent",
+    UNKNOWN: "Unknown"
+  }
+%}
+
+{% block containerStart %}
+  <div id="editUsersSuccessBanner">
+    {% if bannerMessage %}
+      {{ mojAlert({
+        variant: "success",
+        text: bannerMessage | safe,
+        dismissible: true,
+        classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-0"
+      }) }}
+    {% endif %}
+  </div>
+
+  <template id="removedEmailSuccessBanner">
+    {{ mojAlert({
+      variant: "success",
+      html: '<span class="govuk-body govuk-!-font-weight-bold">Email address removed</span><br><span data-removed-email></span> has been removed from the list. Save your changes to update portal access.',
+      dismissible: true,
+      role: "alert",
+      classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-0"
+    }) }}
+  </template>
+{% endblock %}
+
+{% block content %}
+
+  {% include "includes/errors.njk" %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ localAuthorityInfo.localAuthorityName }}</span>
+      <h1 class="govuk-heading-l govuk-!-margin-bottom-6">Change users with portal access</h1>
+
+      <p class="govuk-body">Add or remove users who can access the portal for this authority.</p>
+      <p class="govuk-body">New email addresses will receive a sign-up invitation when you save your changes. Removed users will lose access.</p>
+
+      <h2 class="govuk-heading-m">Users with access</h2>
+
+      <dl class="govuk-summary-list" id="laUserSummaryList">
+        {% for user in localAuthorityInfo.users %}
+          <div class="govuk-summary-list__row">
+            <dd class="govuk-summary-list__value">
+              <span class="govuk-body govuk-!-font-weight-bold" data-la-user-email>{{ user.email }}</span>
+              <span class="govuk-caption-m">{{ displayStatuses[user.status] }}</span>
+            </dd>
+            <dd class="govuk-summary-list__actions">
+              <ul class="govuk-summary-list__actions-list mod-inline-summary-actions">
+                {% if user.status == 'PENDING_ACCEPTANCE' %}
+                  <li class="govuk-summary-list__actions-list-item">
+                    <form action="{{ resendInvitationUrl }}" method="post">
+                      <input type="hidden" name="email" value="{{ user.email }}">
+                      <button class="govuk-link mod-link-button" type="submit">
+                        Resend invitation<span class="govuk-visually-hidden"> for {{ user.email }}</span>
+                      </button>
+                      {{ csrfProtection(csrftoken) }}
+                    </form>
+                  </li>
+                {% endif %}
+                <li class="govuk-summary-list__actions-list-item">
+                  {% if user.isPendingAddition %}
+                    <a class="govuk-link govuk-link--no-visited-state" href="#" data-remove-added-la-user>Remove<span class="govuk-visually-hidden"> user</span></a>
+                  {% else %}
+                    <a class="govuk-link govuk-link--no-visited-state" href="#" data-remove-la-user>Remove<span class="govuk-visually-hidden"> user</span></a>
+                  {% endif %}
+                </li>
+              </ul>
+            </dd>
+          </div>
+        {% endfor %}
+      </dl>
+
+      <form action="{{ addEmailUrl }}" method="post" id="addLaUserForm" novalidate>
+
+        {% for email in addEmails %}
+          <input type="hidden" name="addEmails" value="{{ email }}">
+        {% endfor %}
+        {% for email in removeEmails %}
+          <input type="hidden" name="removeEmails" value="{{ email }}">
+        {% endfor %}
+
+        {{ govukInput({
+          label: {
+            text: "Add a user",
+            classes: "govuk-label--m",
+            isPageHeading: true
+          },
+          hint: {
+            text: "Enter their email address."
+          },
+          id: "email",
+          name: "email",
+          type: "email",
+          autocomplete: "email",
+          spellcheck: false,
+          value: tmpBody.email,
+          errorMessage: emailError
+        }) }}
+
+        {{ govukButton({
+          text: "Add email address",
+          classes: "govuk-button--secondary",
+          type: "submit"
+        }) }}
+
+        {{ csrfProtection(csrftoken) }}
+      </form>
+
+      <form action="{{ postUrl }}" method="post" id="submitLaUsersForm">
+
+        {% for email in addEmails %}
+          <input type="hidden" name="addEmails" value="{{ email }}">
+        {% endfor %}
+        {% for email in removeEmails %}
+          <input type="hidden" name="removeEmails" value="{{ email }}">
+        {% endfor %}
+
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Continue",
+            type: "submit"
+          }) }}
+
+          <a class="govuk-link govuk-link--no-visited-state" href="{{ cancelUrl }}">Cancel</a>
+        </div>
+
+        {{ csrfProtection(csrftoken) }}
+      </form>
+
+    </div>
+  </div>
+
+{% endblock %}
+
+{% block body_end %}
+  {{ super() }}
+  <script src="{{ assetPath }}js/edit-la-users.js"></script>
+{% endblock %}

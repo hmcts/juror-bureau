@@ -2,13 +2,12 @@
   'use strict';
 
   var _ = require('lodash')
-    , validate = require('validate.js')
     , modUtils = require('../../../lib/mod-utils')
-    , validator = require('../../../config/validation/pool-create-court-only')
+    , validator = require('../../../config/validation/joi-validators/pool-create-court-only')
     , requestPoolObj = require('../../../objects/request-pool')
     , { generatePoolNumber } = require('../../../objects/request-pool')
     , { dateFilter } = require('../../../components/filters')
-    , courtSelectValidator = require('../../../config/validation/request-pool').courtNameOrLocation;
+    , courtSelectValidator = require('../../../config/validation/joi-validators/request-pool').courtNameOrLocation;
 
   module.exports.index = function(app) {
     return async function(req, res) {
@@ -85,7 +84,7 @@
   module.exports.postPoolDetails = function(app) {
     return async function(req, res) {
       const createJurorMode = req.originalUrl === app.namedRoutes.build('create-juror-record.create-pool.post');
-      const validatorResult = validate(req.body, validator());
+      const validatorResult = validator(req.body);
       const tmpBody = req.body;
 
       if (typeof validatorResult !== 'undefined') {
@@ -210,7 +209,7 @@
         'create-juror-record.create-pool.change-court.post'
       );
       const courtsList = _.clone(req.session.courtsList);
-      const validatorResult = validate(req.body, courtSelectValidator(req));
+      const validatorResult = courtSelectValidator(req.body);
 
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
