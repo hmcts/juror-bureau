@@ -1,0 +1,7 @@
+{% if reasonableAdjustment and reasonableAdjustment | trim %}
+  {{ mojAlert({
+    variant: "information",
+    dismissible: false,
+    text: "Juror has a reasonable adjustment"
+  }) }}
+{% endif %}
