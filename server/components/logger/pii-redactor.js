@@ -12,6 +12,7 @@ const SENSITIVE_FIELDS = new Set([
   'birthdate', 'dateofbirth', 'dob', 'initials', 'name', 'nationalinsurancenumber', 'ni', 'nino', 'signature',
   'user', 'userdetails', 'username',
   'comment', 'comments', 'contactdetails', 'contactlog', 'note', 'notes', 'personaldetails',
+  'headers',
 ]);
 
 const PERSONAL_NAME_PREFIXES = new Set([

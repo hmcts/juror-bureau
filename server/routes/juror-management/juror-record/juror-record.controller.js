@@ -45,6 +45,7 @@
           return res.render('juror-management/juror-record/details', {
             backLinkUrl: 'homepage.get',
             juror: response.data,
+            reasonableAdjustment: response.data.specialNeed,
             currentTab: 'details',
             jurorStatus: resolveJurorStatus(response.data.commonDetails),
             canEnterSummons: canEnterSummons(req, response.data.commonDetails),
@@ -147,6 +148,7 @@
           return res.render('juror-management/juror-record/overview', {
             backLinkUrl: 'homepage.get',
             juror: overview.data,
+            reasonableAdjustment: overview.data.specialNeed,
             canEnterSummons: canEnterSummons(req, overview.data.commonDetails),
             currentTab: 'overview',
             jurorStatus,

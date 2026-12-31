@@ -4,7 +4,7 @@
   require('./custom-validation');
 
   require('./date-picker');
-  require('./paper-reply');
+  require('./phone-number');
   require('./common-email-address');
 
   const opticReferenceRegex = /^$|^\d{8}$/,

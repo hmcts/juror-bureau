@@ -4,11 +4,10 @@
   const _ = require('lodash');
   const { isBureauUser, isCourtUser } = require('../../../components/auth/user-type');
   const modUtils = require('../../../lib/mod-utils');
-  const validator = require('../../../config/validation/pool-management').deferralMaintenance;
-  const validate = require('validate.js');
+  const validator = require('../../../config/validation/joi-validators/pool-management').deferralMaintenance;
   const requestObj = require('../../../objects/pool-management').deferralMaintenance;
   const dateFilter = require('../../../components/filters').dateFilter;
-  const courtNameOrLocationValidator = require('../../../config/validation/request-pool.js').courtNameOrLocation;
+  const courtNameOrLocationValidator = require('../../../config/validation/joi-validators/request-pool').courtNameOrLocation;
   const { transformCourtName } = require('../../../components/filters');
   const {
     bulkDisqualifyByAge,
@@ -84,7 +83,7 @@
       let validatorResult;
       let courtCode;
 
-      validatorResult = validate(req.body, validator.courtNameOrLocation());
+      validatorResult = validator.courtNameOrLocation(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
 
@@ -331,7 +330,7 @@
       let validatorResult;
       let deferralsToProcess;
 
-      validatorResult = validate(req.body, validator.selectedActivePool());
+      validatorResult = validator.selectedActivePool(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
 
@@ -658,7 +657,7 @@
     return async function(req, res) {
       const { locationCode } = req.params;
 
-      const validatorResult = validate(req.body, courtNameOrLocationValidator(req));
+      const validatorResult = courtNameOrLocationValidator(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;

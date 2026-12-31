@@ -1,0 +1,37 @@
+{% extends "layouts/default.njk" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "includes/csrf.njk" import csrfProtection %}
+
+{% set currentApp = "Electoral register management" %}
+
+{% block page_title %}{{ serviceName }} - Electoral register management - Local authority - resend invitation{% endblock %}
+{% block page_identifier %}Electoral register management - Local authority - resend invitation{% endblock %}
+
+{% block content %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ localAuthorityInfo.localAuthorityName }}</span>
+      <h1 class="govuk-heading-l govuk-!-margin-bottom-6">Resend sign-up invitation</h1>
+
+      <p class="govuk-body">Send a new invitation to {{ email }} for {{ localAuthorityInfo.localAuthorityName }}.</p>
+      <p class="govuk-body">The previous invitation link will be replaced.</p>
+
+      <form action="{{ postUrl }}" method="post">
+        <input type="hidden" name="email" value="{{ email }}">
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Send invitation",
+            type: "submit"
+          }) }}
+
+          <a class="govuk-link govuk-link--no-visited-state" href="{{ cancelUrl }}">Cancel</a>
+        </div>
+
+        {{ csrfProtection(csrftoken) }}
+      </form>
+    </div>
+  </div>
+
+{% endblock %}

@@ -6,19 +6,30 @@
   const { dateFilter, toSentenceCase } = require('../../components/filters');
   const { makeManualError } = require('../../lib/mod-utils');
   const { fetchCourtsDAO } = require('../../objects/index');
-  const { digitalByDefaultDashboardDAO } = require('../../objects/digital-by-default-dashboard'); 
+  const { digitalByDefaultDashboardDAO } = require('../../objects/digital-by-default-dashboard');
   const modUtils = require('../../lib/mod-utils');
+  const jwt = require('jsonwebtoken');
+  const secretsConfig = require('config');
+
+  const generateAutoAuthToken = () => jwt.sign(
+    { login: 'AUTO', daysToExpire: 6, passwordWarning: true,
+      staff: { name: 'AUTO', rank: -1, active: 1, courts: [] } },
+    secretsConfig.get('secrets.juror.bureau-jwtKey'),
+    { expiresIn: secretsConfig.get('secrets.juror.bureau-jwtTTL') },
+  );
 
   
   module.exports.getDashboard = app => async (req, res) => {
     const { localAuthorityFilter, status, sortBy, sortOrder } = req.query;
 
-    const tmpErrors = _.clone(req.session.errors);
     const bannerMessage = _.clone(req.session.bannerMessage);
     let dashboardData = req.session.digitalByDefaultDashboardData;
     const dashboardFormData = req.session.digitalByDefaultDashboardForm || getDefaultDashboardFormData();
+    const tmpErrors = { ...validateFormData(dashboardFormData), ...req.session.errors };
 
     req.session.digitalByDefaultDashboardForm = dashboardFormData;
+
+    req.session.authToken = generateAutoAuthToken();
 
     if (dashboardData) {
       delete req.session.digitalByDefaultDashboardData;
@@ -148,6 +159,8 @@
 
   module.exports.postDashboard = app => async (req, res) => {
 
+    req.session.authToken = generateAutoAuthToken();
+
     let filterGroup = req.body['select-filterGroup'];
     const timePeriodARadio = req.body['radioTimeRange-timePeriodA'];
     const timePeriodBRadio = req.body['radioTimeRange-timePeriodB'];
@@ -160,8 +173,6 @@
       timePeriodB = timePeriodBRadio === 'customDateRange' ? 'customRange' : req.body['select-timePeriodB'];
     }
 
-    const formErrors = validateFormData(req.body);
-
     req.session.digitalByDefaultDashboardForm = {
       filterGroup,
       timePeriodA,
@@ -172,6 +183,8 @@
       customDateFromB: req.body['custom-date-from-timePeriodB'] || '',
       customDateToB: req.body['custom-date-to-timePeriodB'] || '',
     };
+
+    const formErrors = validateFormData(req.session.digitalByDefaultDashboardForm);
 
     if (Object.keys(formErrors).length > 0) {
       req.session.errors = formErrors;
@@ -283,14 +296,11 @@
     customDateToB: '',
   });
 
-  const validateFormData = (body) => {
+  const validateFormData = (formData) => {
     const errors = {};
-    const timePeriodA = body['radioTimeRange-timePeriodA'] === 'customDateRange' ? 'customRange' : body['select-timePeriodA'];
-    const dateRangeCompare = body.dateRangeCompare === 'dateRangeCompare' || body.dateRangeCompare === 'on';
-    const timePeriodB = body['radioTimeRange-timePeriodB'] === 'customDateRange' ? 'customRange' : body['select-timePeriodB'];
 
-    const addMissingDateError = (fieldName, label) => {
-      if (!body[fieldName]) {
+    const addMissingDateError = (fieldName, value, label) => {
+      if (!value) {
         errors[fieldName] = [{
           summary: `Enter a ${label} date for the custom date range`,
           details: `Enter a date value`,
@@ -298,14 +308,14 @@
       }
     };
 
-    if (timePeriodA === 'customRange') {
-      addMissingDateError('custom-date-from-timePeriodA', 'from');
-      addMissingDateError('custom-date-to-timePeriodA', 'to');
+    if (formData.timePeriodA === 'customRange') {
+      addMissingDateError('custom-date-from-timePeriodA', formData.customDateFromA, 'from');
+      addMissingDateError('custom-date-to-timePeriodA', formData.customDateToA, 'to');
     }
 
-    if (dateRangeCompare && timePeriodB === 'customRange') {
-      addMissingDateError('custom-date-from-timePeriodB', 'from');
-      addMissingDateError('custom-date-to-timePeriodB', 'to');
+    if (formData.dateRangeCompare && formData.timePeriodB === 'customRange') {
+      addMissingDateError('custom-date-from-timePeriodB', formData.customDateFromB, 'from');
+      addMissingDateError('custom-date-to-timePeriodB', formData.customDateToB, 'to');
     }
 
     return errors;
@@ -518,7 +528,7 @@
 
   const getMonthlyResponseRatesTableData = (apiResponse, filterGroup = 'allCourts') => {
 
-    const monthlyResponseRates = apiResponse.monthlyResponseRates || [];
+    const monthlyResponseRates = apiResponse?.monthlyResponseRates || [];
     const groupNamesByFilter = {
       allCourts: ['allCourts'],
       allGroups: ['group1', 'group2', 'group3'],

@@ -4,10 +4,9 @@ const { SessionConfig } = require('../../../../lib/session-config');
   'use strict';
 
   var _ = require('lodash')
-    , validate = require('validate.js')
     , editNoRequested = require('../../../../objects/edit-pool').editNoRequested
     , poolSummaryObj = require('../../../../objects/pool-summary').poolSummaryObject
-    , editPoolValidator = require('../../../../config/validation/edit-pool');
+    , editPoolValidator = require('../../../../config/validation/joi-validators/edit-pool');
 
   module.exports.index = function(app) {
     return async function(req, res) {
@@ -132,11 +131,11 @@ const { SessionConfig } = require('../../../../lib/session-config');
         }
       }
 
-      validatorResult = validate(req.body, editPoolValidator(
+      validatorResult = editPoolValidator(req.body,
         req.body.noRequired,
         req.session.authentication.owner,
         (typeof req.body.noRequested) ? req.body.noRequested : null
-      ));
+      );
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;

@@ -6,7 +6,7 @@
   const jwt = require('jsonwebtoken');
   const secretsConfig = require('config');
   const moment = require('moment');
-  const validate = require('validate.js');
+  const dashboardValidator = require('../../../config/validation/joi-validators/dashboard-deferral-excusal');
 
   const deferralExcusalOptions = ['All', 'Deferrals', 'Excusals'];
   const bureauCourtOptions = ['All', 'Bureau', 'Court'];
@@ -239,7 +239,7 @@
     };
 
     // Validate form submission
-    validatorResult = validate(req.body, require('../../../config/validation/dashboard-deferral-excusal.js')(req));
+    validatorResult = dashboardValidator(req.body);
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
       req.session.formFields = req.body;

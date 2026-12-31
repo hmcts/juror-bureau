@@ -9,6 +9,7 @@
     require('./change-active-status')(app);
     require('./edit-notes')(app);
     require('./change-email-request-status')(app);
+    require('./edit-users')(app);
 
     app.get(
       '/electoral-register/local-authority/:laCode',

@@ -110,8 +110,8 @@
         length: {
           maximum: 50,
           message: {
-            summary: 'Description of other costs must be [x] characters or fewer',
-            details: 'Description of other costs must be [x] characters or fewer',
+            summary: 'Description of other costs must be 50 characters or fewer',
+            details: 'Description of other costs must be 50 characters or fewer',
           },
         },
       },
@@ -160,8 +160,8 @@
         length: {
           maximum: 50,
           message: {
-            summary: 'Description of other costs must be [x] characters or fewer',
-            details: 'Description of other costs must be [x] characters or fewer',
+            summary: 'Description of other costs must be 50 characters or fewer',
+            details: 'Description of other costs must be 50 characters or fewer',
           },
         },
       },

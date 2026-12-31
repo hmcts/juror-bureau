@@ -249,18 +249,18 @@ module.exports = async (app) => {
     app.use(errorHandler());
   }
 
-  process.on('uncaughtException', (error, origin) => {
+  process.on('uncaughtException', async (error, origin) => {
     app.logger.crit('Uncaught Exception', { origin, stackTrace: error.stack });
 
     if (env !== 'production') {
       return process.exit();
     }
 
-    AppInsights.client()?.flush({
-      callback: () => {
-        process.exit();
-      },
-    });
+    try {
+      await AppInsights.client()?.flush();
+    } finally {
+      process.exit();
+    }
   });
 
 };

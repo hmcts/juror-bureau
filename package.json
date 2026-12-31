@@ -1,6 +1,6 @@
 {
   "name": "juror-bureau",
-  "version": "5.35.1",
+  "version": "5.36.0",
   "private": true,
   "description": "Juror Bureau frontend application",
   "engines": {
@@ -21,6 +21,7 @@
     "test:a11y": "echo TODO: a11y",
     "test:smoke": "echo TODO: smoke",
     "test:functional": "echo TODO: functional",
+    "test:validation": "mocha --require ./mocha.conf.js \"server/config/validation/joi-validators/tests/**/*.spec.js\"",
     "cichecks": "echo TODO: cichecks",
     "fortifyScan": "./fortify/gradlew -p ./fortify fortifyScan"
   },
@@ -30,7 +31,7 @@
     "@launchdarkly/node-server-sdk": "8.2.6",
     "@ministryofjustice/frontend": "^9.0.0",
     "accessible-autocomplete": "^3.0.2",
-    "applicationinsights": "^2.9.8",
+    "applicationinsights": "^3.16.0",
     "axios": "^1.21.0",
     "basic-auth": "^2.0.1",
     "body-parser": "^2.4.0",
@@ -47,6 +48,7 @@
     "fs-extra": "^11.4.1",
     "govuk-frontend": "^6.6.0",
     "helmet": "^8.3.0",
+    "joi": "^18.3.2",
     "jsonwebtoken": "^9.0.3",
     "lodash": "^4.18.1",
     "method-override": "^3.0.0",
@@ -59,7 +61,7 @@
     "referrer-policy": "^1.2.0",
     "url-join": "4.0.1",
     "validate.js": "^0.13.1",
-    "winston": "^2.4.7"
+    "winston": "^3.19.0"
   },
   "devDependencies": {
     "@scottish-government/pattern-library": "0.0.381",
@@ -71,6 +73,7 @@
     "eslint": "^10.13.0",
     "html-webpack-plugin": "^5.6.8",
     "mini-css-extract-plugin": "^2.10.2",
+    "mocha": "^12.0.3",
     "nodemon": "^3.1.14",
     "postcss": "^8.5.32",
     "sass": "^1.107.0",
@@ -83,6 +86,7 @@
     "webpack-node-externals": "^3.0.0"
   },
   "resolutions": {
+    "@opentelemetry/instrumentation-http": "0.222.0",
     "csurf/cookie": "^0.7.0"
   },
   "packageManager": "yarn@4.18.1"

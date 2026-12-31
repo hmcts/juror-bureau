@@ -7,7 +7,7 @@
   const validator = require('../../../config/validation/record-create-manual');
   const { jurorCreateObject, bureauCreateJuror } = require('../../../objects/juror-create-manual');
   const { reassignJurors } = require('../../../objects/pool-management');
-  const courtSelectValidator = require('../../../config/validation/request-pool').courtNameOrLocation;
+  const courtSelectValidator = require('../../../config/validation/joi-validators/request-pool').courtNameOrLocation;
   const { poolSummaryObject } = require('../../../objects/pool-summary');
   const { fetchCourts } = require('../../../objects/request-pool');
   const { matchUserCourt, transformCourtNames, dateDifference, splitPostCode } = require('../../../lib/mod-utils');
@@ -172,7 +172,7 @@
   module.exports.postChangeCourt = function(app) {
     return async function(req, res) {
       const courtsList = _.clone(req.session.courtsList);
-      const validatorResult = validate(req.body, courtSelectValidator(req));
+      const validatorResult = courtSelectValidator(req.body);
 
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;

@@ -1,7 +1,5 @@
 const _ = require('lodash');
-const validate = require('validate.js');
 const jurorTransfer = require('../../../objects/juror-transfer').jurorTransfer;
-const jurorSelectValidator = require('../../../config/validation/pool-reassign');
 const poolSummaryObj = require('../../../objects/pool-summary.js').poolSummaryObject;
 const poolHistoryObj = require('../../../objects/pool-history.js').poolHistoryObject;
 const modUtils = require('../../../lib/mod-utils');

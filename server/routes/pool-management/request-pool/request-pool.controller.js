@@ -2,8 +2,7 @@
   'use strict';
 
   var _ = require('lodash')
-    , validate = require('validate.js')
-    , validator = require('../../../config/validation/request-pool')
+    , validator = require('../../../config/validation/joi-validators/request-pool')
     , modUtils = require('../../../lib/mod-utils')
     , requestPoolObj = require('../../../objects/request-pool')
     , isCourtUser = require('../../../components/auth/user-type').isCourtUser
@@ -148,7 +147,7 @@
           res.redirect(app.namedRoutes.build('request-pool.select-court.get'));
         };
 
-      validatorResult = validate(req.body, validator.courtNameOrLocation(req));
+      validatorResult = validator.courtNameOrLocation(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;
@@ -278,7 +277,7 @@
       req.session.poolDetails.courtCode = tmpPoolDetails.courtCode;
       req.session.poolDetails.attendanceTime = tmpPoolDetails.attendanceTime;
 
-      validatorResult = validate(req.body, require('../../../config/validation/request-pool.js').poolDetails(req));
+      validatorResult = validator.poolDetails(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;
@@ -337,7 +336,7 @@
     return function(req, res) {
       var validatorResult;
 
-      validatorResult = validate(req.body, validator.validateDate());
+      validatorResult = validator.validateDate(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;
@@ -392,9 +391,10 @@
     return function(req, res) {
       var validatorResult;
 
-      validatorResult = validate({
-        numberOfDeferrals: req.session.poolDetails.courtDeferralsAvailable
-      }, validator.numberOfDeferrals(req.body));
+      validatorResult = validator.numberOfDeferrals(
+        req.body,
+        req.session.poolDetails.courtDeferralsAvailable,
+      );
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;
@@ -585,7 +585,7 @@
     return function(req, res) {
       var validatorResult;
 
-      validatorResult = validate(req.body, validator.attendanceTime(req));
+      validatorResult = validator.attendanceTime(req.body);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;
@@ -659,7 +659,7 @@
     return function(req, res) {
       var validatorResult;
 
-      validatorResult = validate(req.body, validator.poolNumber(req));
+      validatorResult = validator.poolNumber(req.body, req);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;

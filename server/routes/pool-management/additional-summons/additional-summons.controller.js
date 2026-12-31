@@ -3,9 +3,8 @@
 
   var _ = require('lodash')
     , modUtils = require('../../../lib/mod-utils')
-    , validate = require('validate.js')
     , dateFilter = require('../../../components/filters').dateFilter
-    , additionalSummonsValidator = require('../../../config/validation/additional-summons')
+    , additionalSummonsValidator = require('../../../config/validation/joi-validators/additional-summons')
     , poolSummaryObj = require('../../../objects/pool-summary').poolSummaryObject
     , postCodesObj = require('../../../objects/postcodes').postCodesObject
     , bureauDeferralsObj = require('../../../objects/bureau-deferrals').bureauDeferralsObject
@@ -182,7 +181,7 @@
           }));
         };
 
-      validatorResult = validate(req.body, additionalSummonsValidator(req.session.poolDetails.courtYeld));
+      validatorResult = additionalSummonsValidator(req.body, req.session.poolDetails.courtYeld);
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
         req.session.formFields = req.body;

@@ -4,7 +4,7 @@
   const _ = require('lodash')
     , excusalObj = require('../../../objects/excusal-mod').excusalObject
     , systemCodesDAO = require('../../../objects/administration.js').systemCodesDAO
-    , validate = require('validate.js');
+    , excusalValidator = require('../../../config/validation/joi-validators/excusal-mod.js');
   const { flowLetterGet, flowLetterPost } = require('../../../lib/flowLetter');
 
   module.exports.index = function(app) {
@@ -95,8 +95,7 @@
           return res.render('_errors/generic', { err });
         };
 
-      let excusalValidator = require('../../../config/validation/excusal-mod.js'),
-        validatorResult = validate(req.body, excusalValidator());
+      let validatorResult = excusalValidator(req.body);
 
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;

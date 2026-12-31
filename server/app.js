@@ -1,18 +1,21 @@
 require('dotenv').config();
+const { AppInsights } = require('./lib/appinsights');
+
+// Application Insights must start before instrumented modules are loaded.
+new AppInsights();
+
 const express = require('express');
 const config = require('./config/environment')();
 const http = require('http');
 const app = express();
 const server = http.createServer(app);
 const { LaunchDarkly } = require('./lib/launchdarkly');
-const { AppInsights } = require('./lib/appinsights');
 const { Logger } = require('./components/logger');
 
 const pkg = require(__dirname + '/../package.json');
 const versionStr = pkg.version;
 
 // initialize helpers
-new AppInsights();
 new LaunchDarkly();
 new Logger(config).initLogger(app);
 
@@ -51,11 +54,11 @@ async function stopServer () {
   app.juror.close();
   await sleep(5000);
 
-  AppInsights.client()?.flush({
-    callback: () => {
-      process.exit();
-    },
-  });
+  try {
+    await AppInsights.client()?.flush();
+  } finally {
+    process.exit();
+  }
 }
 
 // Handle shutdown

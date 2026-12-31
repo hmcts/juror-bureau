@@ -16,9 +16,12 @@
   const modUtils = require('../../lib/mod-utils');
   const opticReferenceObj = require('../../objects/juror-record').opticReferenceObject;
   const opticReferenceValidator = require('../../config/validation/optic-reference');
-  const deferralJurorValidator = require('../../config/validation/deferral-juror');
-  const deferralDatePickerValidator = require('../../config/validation/date-picker').deferralDatePicker
-  const otherDeferralDateValidater = require('../../config/validation/deferral-mod').deferralDateAndReason;
+  const deferralJurorValidator = require('../../config/validation/joi-validators/deferral-juror');
+  const deferralDatePickerValidator = require('../../config/validation/date-picker').deferralDatePicker;
+  const { deferralDateAndReason: otherDeferralDateValidater } = require(
+    '../../config/validation/joi-validators/deferral-mod',
+  );
+  const excusalValidator = require('../../config/validation/joi-validators/excusal-mod');
   const courtLocationsFromPostcodeObj = require('../../objects/court-location').courtLocationsFromPostcodeObj;
   const { systemCodesDAO } = require('../../objects/administration');
   const { flowLetterPost, flowLetterGet } = require('../../lib/flowLetter');
@@ -372,8 +375,12 @@
     // if other date selected, redirect to get pool options using only this date.
     if (req.body.deferralOption === 'otherDate' && sentToDeferral === null) {
 
-      validatorResult = validate({deferralDate: req.body.deferralDate, deferralReason: req.body.deferralReason}
-        , otherDeferralDateValidater(req.session.minDate, req.session.maxDate, isManager(req)));
+      validatorResult = otherDeferralDateValidater(
+        { deferralDate: req.body.deferralDate, deferralReason: req.body.deferralReason },
+        req.session.minDate,
+        req.session.maxDate,
+        isManager(req),
+      );
 
       if (typeof validatorResult !== 'undefined') {
         req.session.errors = validatorResult;
@@ -391,7 +398,7 @@
     }
 
     if (req.body.allowLongDeferral !== "true") {
-      validatorResult = validate(req.body, deferralJurorValidator());
+      validatorResult = deferralJurorValidator(req.body);
 
       if (typeof validatorResult !== 'undefined' && sentToDeferral === null) {
         req.session.errors = validatorResult;
@@ -681,7 +688,7 @@
 
     delete req.session[`excusalRefusal-${id}`];
 
-    const validatorResult = validate(req.body, require('../../config/validation/excusal-mod.js')());
+    const validatorResult = excusalValidator(req.body);
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
       req.session.formFields = req.body;

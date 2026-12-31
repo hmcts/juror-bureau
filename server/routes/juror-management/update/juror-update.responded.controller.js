@@ -1,8 +1,7 @@
 /* eslint-disable strict */
 
 const _ = require('lodash');
-const validate = require('validate.js');
-const respondedValidator = require('../../../config/validation/responded');
+const respondedValidator = require('../../../config/validation/joi-validators/responded');
 const { makeManualError } = require('../../../lib/mod-utils');
 const { updateStatusDAO, markAsRespondedDAO } = require('../../../objects');
 const { updateStatus } = require('../../../objects/summons-management');
@@ -40,7 +39,7 @@ module.exports.postResponded = function(app) {
     const backUrl = app.namedRoutes.build('juror.update.responded.get', {
       jurorNumber,
     });
-    const validationErrors = validate(req.body, respondedValidator());
+    const validationErrors = respondedValidator(req.body);
 
     if (validationErrors) {
       req.session.errors = validationErrors;

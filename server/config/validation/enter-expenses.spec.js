@@ -12,6 +12,11 @@
       validatorResult = null;
     });
 
+    it('accepts a 50 character other costs description', function() {
+      var constraints = { otherCostsDescription: validator.attendanceDay().otherCostsDescription };
+      expect(validate({ otherCostsDescription: 'x'.repeat(50) }, constraints)).to.be.undefined;
+    });
+
     it('should validate a valid empty form request', function() {
       var mockRequest = {
         'totalTravelTime-hour': '',
@@ -160,7 +165,7 @@
         lossOfEarnings: '64',
         extraCareCosts: '10',
         otherCosts: '5',
-        otherCostsDescription: 'othercostsdescriptionhshshshshshshhsahgskausbdodfuefeufbewfbeuwfbfoiwbdfweonbaeofbiweldfiabwofuwbfaoubfweflibewoewbfouwbf',
+        otherCostsDescription: 'othercostsdescription' + 'x'.repeat(30),
         smartcardSpend: '1.20'
       };
 
@@ -168,7 +173,7 @@
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult.otherCostsDescription[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.otherCostsDescription[0].details).to.equal('Description of other costs must be [x] characters or fewer');
+      expect(validatorResult.otherCostsDescription[0].details).to.equal('Description of other costs must be 50 characters or fewer');
     });
 
     it('should validate an invalid request - miles travelled not whole number', function() {
@@ -201,6 +206,11 @@
 
     beforeEach(function() {
       validatorResult = null;
+    });
+
+    it('accepts a 50 character other costs description', function() {
+      var constraints = { otherCostsDescription: validator.nonAttendanceDay().otherCostsDescription };
+      expect(validate({ otherCostsDescription: 'x'.repeat(50) }, constraints)).to.be.undefined;
     });
 
     it('should validate a valid empty form request', function() {
@@ -258,14 +268,14 @@
         lossOfEarnings: '64',
         extraCareCosts: '10',
         otherCosts: '5',
-        otherCostsDescription: 'othercostsdescriptionhshshshshshshhsahgskausbdodfuefeufbewfbeuwfbfoiwbdfweonbaeofbiweldfiabwofuwbfaoubfweflibewoewbfouwbf',
+        otherCostsDescription: 'othercostsdescription' + 'x'.repeat(30),
       };
 
       validatorResult = validate(mockRequest, validator.nonAttendanceDay());
 
       expect(validatorResult).to.be.an('object');
       expect(validatorResult.otherCostsDescription[0]).to.have.ownPropertyDescriptor('details');
-      expect(validatorResult.otherCostsDescription[0].details).to.equal('Description of other costs must be [x] characters or fewer');
+      expect(validatorResult.otherCostsDescription[0].details).to.equal('Description of other costs must be 50 characters or fewer');
     });
 
   });

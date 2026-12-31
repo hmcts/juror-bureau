@@ -2,17 +2,16 @@
   'use strict';
 
   const _ = require('lodash');
-  const validate = require('validate.js');
   const modUtils = require('../../../../lib/mod-utils.js');
-  const reassignBeforeProcessValidator = require('../../../../config/validation/reassign-before-process.js')
+  const reassignBeforeProcessValidator = require('../../../../config/validation/joi-validators/reassign-before-process.js')
     .reassignBeforeProcess;
-  const CourtNameOrLocationValidator = require('../../../../config/validation/request-pool.js').courtNameOrLocation;
-  const selectedActivePoolValidator = require('../../../../config/validation/pool-management.js')
+  const CourtNameOrLocationValidator = require('../../../../config/validation/joi-validators/request-pool').courtNameOrLocation;
+  const selectedActivePoolValidator = require('../../../../config/validation/joi-validators/pool-management')
     .deferralMaintenance.selectedActivePool;
   const requestCourtsObj = require('../../../../objects/request-pool').fetchCourts;
   const { systemCodesDAO } = require('../../../../objects/administration');
   const excusalObj = require('../../../../objects/excusal-mod.js').excusalObject;
-  const excusalValidator = require('../../../../config/validation/excusal-mod.js');
+  const excusalValidator = require('../../../../config/validation/joi-validators/excusal-mod.js');
   const requestObj = require('../../../../objects/pool-management.js').reassignJurors;
   const { record } = require('../../../../objects/juror-record.js');
 
@@ -91,10 +90,10 @@
 
   module.exports.postReassignBeforeProcess = (app) =>  async (req, res) => {
     const { id, type, action } = req.params;
-    let validatorResult = validate(req.body, reassignBeforeProcessValidator());
+    let validatorResult = reassignBeforeProcessValidator(req.body);
 
     if (typeof validatorResult === 'undefined' && req.body.selectCourt === 'differentCourt') {
-      validatorResult = validate(req.body, CourtNameOrLocationValidator());
+      validatorResult = CourtNameOrLocationValidator(req.body);
     }
 
     if (typeof validatorResult !== 'undefined') {
@@ -225,7 +224,7 @@
   module.exports.postReassignBeforeProcessPools = (app) => async (req, res) => {
     const { id, type, action } = req.params;
 
-    const validatorResult = validate(req.body, selectedActivePoolValidator());
+    const validatorResult = selectedActivePoolValidator(req.body);
 
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
@@ -382,7 +381,7 @@
   module.exports.postReassignBeforeProcessExcusal = (app) => (req, res) => {
     const { id, type, action } = req.params;
 
-    const validatorResult = validate(req.body, excusalValidator());
+    const validatorResult = excusalValidator(req.body);
 
     if (typeof validatorResult !== 'undefined') {
       req.session.errors = validatorResult;
