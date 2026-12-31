@@ -401,6 +401,20 @@
         return res.redirect(redirectUrl);
       }
 
+      const validator = req.session.nonAttendanceDay
+        ? enterExpensesValidator.nonAttendanceDay()
+        : enterExpensesValidator.attendanceDay();
+      const validatorResult = validate(req.body, {
+        otherCostsDescription: validator.otherCostsDescription,
+      });
+
+      if (validatorResult) {
+        req.session.errors = validatorResult;
+        req.session.tmpBody = req.body;
+
+        return res.redirect(redirectUrl);
+      }
+
       const data = buildDataPayload(req.body, req.session.nonAttendanceDay);
 
       data['dateOfExpense'] = date;
