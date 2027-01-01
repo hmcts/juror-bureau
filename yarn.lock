@@ -546,6 +546,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@noble/hashes@npm:^2.5.1":
+  version: 2.5.1
+  resolution: "@noble/hashes@npm:2.5.1"
+  checksum: 10/1959aedd8b3f05a7fdcb8b559d39a9327f134903b3a9b34a7942ab8ce9eb3dd4f3d0d704dd43d22aeeb3d325d41a864e57c06f57208f558005793a039216a8c5
+  languageName: node
+  linkType: hard
+
 "@opentelemetry/api-logs@npm:0.211.0":
   version: 0.211.0
   resolution: "@opentelemetry/api-logs@npm:0.211.0"
@@ -821,10 +828,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pdfmake/svg-to-pdfkit@npm:~0.2.0":
-  version: 0.2.0
-  resolution: "@pdfmake/svg-to-pdfkit@npm:0.2.0"
-  checksum: 10/c13f710846f830f2eae790974ad30f609a6e3f064c78cf5926130c341c3deebced6f27b46dd16f495a7bb6b8d8c367765260c4db2307494cade337d11ef30dc5
+"@pdfmake/svg-to-pdfkit@npm:~0.3.0":
+  version: 0.3.0
+  resolution: "@pdfmake/svg-to-pdfkit@npm:0.3.0"
+  checksum: 10/1b2ee7cb996d41117eccc34bd3d2190b687d70b39899c7aca4f25756be78ef7b373f9b24c412899b2c229bb805b835690c23eb0da2ffa91d26a5d4ee622860f7
   languageName: node
   linkType: hard
 
@@ -3414,6 +3421,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"linebreak@npm:^2.2.0":
+  version: 2.2.0
+  resolution: "linebreak@npm:2.2.0"
+  dependencies:
+    unicode-trie: "npm:^3.0.0"
+  checksum: 10/f6e85e875d8aaa077e22d82a6eca668536cb648666eed466dfc2e5d12ebd738aaeeb7f11030506e1e1f63f2089c7680113a242f1c4915166aa2fcbb6a9766af1
+  languageName: node
+  linkType: hard
+
 "locate-path@npm:^6.0.0":
   version: 6.0.0
   resolution: "locate-path@npm:6.0.0"
@@ -4038,15 +4054,14 @@ __metadata:
   linkType: hard
 
 "pdfmake@npm:^0.3.13":
-  version: 0.3.15
-  resolution: "pdfmake@npm:0.3.15"
+  version: 0.3.17
+  resolution: "pdfmake@npm:0.3.17"
   dependencies:
-    "@noble/hashes": "npm:^2.4.0"
-    "@pdfmake/svg-to-pdfkit": "npm:~0.2.0"
-    linebreak: "npm:^2.0.0"
+    "@noble/hashes": "npm:^2.5.1"
+    "@pdfmake/svg-to-pdfkit": "npm:~0.3.0"
+    linebreak: "npm:^2.2.0"
     pdfkit: "npm:^0.21.0"
-    xmldoc: "npm:^2.0.3"
-  checksum: 10/e4e4f8174525dbe08008e2e22ada8a437a90329b676899b56b6c85083dfc9a7e77dd62bb7241e4dc8d8a7a3e09467c411bd495912b152744d6587deb6c0f8cc7
+  checksum: 10/94cb6a911bdffdb2b26d4a14852ff1ed75453f2989627dcb87f835e58a3f17cf28537950c2a389bb902c9ba2f8c12b6ffa286efe6e2519248d2929acacd01db7
   languageName: node
   linkType: hard
 
@@ -4426,13 +4441,6 @@ __metadata:
   bin:
     sass: sass.js
   checksum: 10/44df98c784b0674281833cfcf516cc4474d9efb4d2d62dd045930b2e42b95326b8aaa0d4f41767aeed2ece51d15167028e7213794886d9aff29c2274356d56ef
-  languageName: node
-  linkType: hard
-
-"sax@npm:^1.4.3":
-  version: 1.6.1
-  resolution: "sax@npm:1.6.1"
-  checksum: 10/bf7e7f8293903548bd663d71e9300b20ee04df178399b8f54029b6559225de422235c8fb0a63ba088fcb90c1dbaf9b475f57c7f32c901bfb78d0196dceb3cc7f
   languageName: node
   linkType: hard
 
@@ -5143,15 +5151,6 @@ __metadata:
     is-wsl: "npm:^3.1.0"
     powershell-utils: "npm:^0.2.0"
   checksum: 10/24b4b83795eca684948fdf093165ee34ee775eca33d6fc298cb9f89b6504233f7047b976d1b09bb15c31510d1b40d208ae6c542819f86eb355040fa6bdd7a31e
-  languageName: node
-  linkType: hard
-
-"xmldoc@npm:^2.0.3":
-  version: 2.0.3
-  resolution: "xmldoc@npm:2.0.3"
-  dependencies:
-    sax: "npm:^1.4.3"
-  checksum: 10/880a672147c51cd627015e93b3e498f603efdbc37eddbcec2044df15d51969030931db329e598821d9b49e468b6f9a4f13f6be5c2e6e3c006578e1c1bb0c65e7
   languageName: node
   linkType: hard
 
